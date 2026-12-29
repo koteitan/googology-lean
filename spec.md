@@ -19,13 +19,13 @@ theorem.** Three layers keep it.
    (`Googology/Goals.lean`). A field holding a proof is proved; a proof of the
    wrong type does not build. Proofs of the common shapes come straight from
    shared structures (`Eval`, `Eval.Cofinal`, `StepHom` and so on, 1.3).
-3. **The check script** (chapter 2). The audit `test/GoalsAudit.lean` prints,
+3. **The check script** (chapter 2). The audit `tss/ReadmeAudit.lean` prints,
    for every field of every record, whether it is proved, refuted or open, and
    the axioms the records use. `scripts/check_readme.py` compares that with the
    tables of `README.md` and `README-ja.md`.
 
 ```sh
-lake env lean test/GoalsAudit.lean > audit.txt
+(cd tss && lake build GoogologyTSS && lake env lean ReadmeAudit.lean > ../audit.txt)
 python3 scripts/check_readme.py --audit audit.txt
 ```
 
@@ -438,16 +438,16 @@ the notation's own theorem, adapted to the field's type inside the record.
 
 ### 2.1 How to run it
 
-Get the audit from `test/GoalsAudit.lean` and pass it to
+Get the audit from `tss/ReadmeAudit.lean` and pass it to
 `scripts/check_readme.py`:
 
 ```sh
-lake env lean test/GoalsAudit.lean > audit.txt
+(cd tss && lake build GoogologyTSS && lake env lean ReadmeAudit.lean > ../audit.txt)
 python3 scripts/check_readme.py --audit audit.txt [--root DIR]
 ```
 
 Any runner that passes the output of `#eval` through gives the audit, for
-example `leanman check -C . test/GoalsAudit.lean > audit.txt`.
+example `leanman check -C tss tss/ReadmeAudit.lean > audit.txt`.
 
 * `--audit FILE` (required): a file holding the audit output. `-` reads
   standard input. The script does not run Lean.
@@ -460,14 +460,15 @@ its tables are written by hand, like the rest of the file.
 
 ### 2.2 The audit output
 
-`test/GoalsAudit.lean` does two things:
+`tss/ReadmeAudit.lean` combines the core `Googology.Goals.audit` (3.5) with
+`Googology.TSS.ordinalGoals` under the row label for three-row BMS below SRO.
+It then runs two checks.
 
-1. `#eval Googology.AuditLine.printAll Googology.Goals.audit`
-2. a command that prints the axioms of `Googology.Goals.audit`, obtained with
+1. `#eval Googology.AuditLine.printAll Googology.TSS.readmeAudit`
+2. a command that prints the axioms of `Googology.TSS.readmeAudit`, obtained with
    `Lean.collectAxioms`.
 
-`Googology.Goals.audit` is the list of the lines of every record (3.5). A line
-is the `AuditLine` of `Googology/Core/Goals.lean`:
+Each line uses `AuditLine` from `Googology/Core/Goals.lean`.
 
 ```lean
 structure AuditLine where
@@ -646,7 +647,8 @@ The audit prints each record's Lean name so that it can be found.
 | `Googology/Cofinal.lean` | `Eval.Cofinal`, `Eval.Cofinal.rank_eq`, `Eval.cofinal_of_rank_eq`, `Eval.Cofinal.std`, `Rewrite.rank_map_of_cofinal`, `StepHom.cofinal`, `Equiv.cofinal` | `Googology.Rank` only |
 | `Googology/Goals/Basic.lean` | `OrdGoals`, `TransGoals` | `Googology.Core.Goals`, `Googology.Rank` |
 | `Googology/Goals.lean` | the concrete records and the list `Googology.Goals.audit` | `Googology.Goals.Basic`, the notations and translations it needs |
-| `test/GoalsAudit.lean` | prints the audit | `Googology.Goals`, `Lean` |
+| `test/GoalsAudit.lean` | prints the core audit | `Googology.Goals`, `Lean` |
+| `tss/ReadmeAudit.lean` | prints the root README audit including TSS | `GoogologyTSS`, `Lean` |
 | `scripts/check_readme.py` | the check | Python 3 standard library only |
 
 `Googology/Core.lean` imports `Googology.Core.Goals`. `Googology.lean` imports

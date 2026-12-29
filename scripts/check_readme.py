@@ -5,7 +5,7 @@ This is the script of spec.md, chapter 2.
 
     python3 scripts/check_readme.py --audit audit.txt [--root DIR]
 
-The audit is the standard output of test/GoalsAudit.lean (spec.md 2.2). The
+The audit is the standard output of tss/ReadmeAudit.lean (spec.md 2.2). The
 script reads the audit and the two README files and writes none. It never
 changes a README. It does not run Lean.
 
@@ -451,7 +451,7 @@ def read_text(path: str) -> str:
 def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Check that the tables of README.md and README-ja.md "
-                    "agree with the audit of test/GoalsAudit.lean (spec.md chapter 2).")
+                    "agree with the audit of tss/ReadmeAudit.lean (spec.md chapter 2).")
     parser.add_argument("--audit", required=True, metavar="FILE",
                         help="a file holding the audit output; - reads standard input")
     parser.add_argument("--root", metavar="DIR",

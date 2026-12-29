@@ -16,12 +16,12 @@
    欄に証明を入れれば、その欄は証明済みである。型が合わなければビルドが通らない。
    よく使う形の証明は共通の structure（`Eval`、`Eval.Cofinal`、`StepHom` など、1.3）から
    そのまま出る。
-3. **検証スクリプト**（2 章）。監査 `test/GoalsAudit.lean` が、記録の欄ごとに
+3. **検証スクリプト**（2 章）。監査 `tss/ReadmeAudit.lean` が、記録の欄ごとに
    証明済み・反証済み・未証明と、記録が使う公理を出力する。`scripts/check_readme.py` が
    それを `README.md` と `README-ja.md` の表と照らし合わせる。
 
 ```sh
-lake env lean test/GoalsAudit.lean > audit.txt
+(cd tss && lake build GoogologyTSS && lake env lean ReadmeAudit.lean > ../audit.txt)
 python3 scripts/check_readme.py --audit audit.txt
 ```
 
@@ -406,15 +406,15 @@ theorem Rewrite.rank_map_of_cofinal {R Q : Rewrite} [IsWellFounded R.State R.Rel
 
 ### 2.1 実行のしかた
 
-監査の結果を `test/GoalsAudit.lean` から得て、`scripts/check_readme.py` に渡す。
+監査の結果を `tss/ReadmeAudit.lean` から得て、`scripts/check_readme.py` に渡す。
 
 ```sh
-lake env lean test/GoalsAudit.lean > audit.txt
+(cd tss && lake build GoogologyTSS && lake env lean ReadmeAudit.lean > ../audit.txt)
 python3 scripts/check_readme.py --audit audit.txt [--root DIR]
 ```
 
 監査は `#eval` の出力をそのまま通す実行の道具なら何で得てもよい。たとえば
-`leanman check -C . test/GoalsAudit.lean > audit.txt`。
+`leanman check -C tss tss/ReadmeAudit.lean > audit.txt`。
 
 * `--audit FILE`（必須）：監査の出力を入れたファイル。`-` なら標準入力を読む。
   スクリプトは Lean を実行しない。
@@ -427,13 +427,13 @@ python3 scripts/check_readme.py --audit audit.txt [--root DIR]
 
 ### 2.2 監査の出力
 
-`test/GoalsAudit.lean` は二つのことをする。
+`tss/ReadmeAudit.lean` は、本体の `Googology.Goals.audit`（3.5）に、SRO 未満の 3 行の BMS の
+`Googology.TSS.ordinalGoals` を表の行名で加え、次の二つを実行する。
 
-1. `#eval Googology.AuditLine.printAll Googology.Goals.audit`
-2. `Lean.collectAxioms` で `Googology.Goals.audit` の公理を求めて出力するコマンド
+1. `#eval Googology.AuditLine.printAll Googology.TSS.readmeAudit`
+2. `Lean.collectAxioms` で `Googology.TSS.readmeAudit` の公理を求めて出力するコマンド
 
-`Googology.Goals.audit` は、すべての記録の行をつないだリストである（3.5）。1 行の形は
-`Googology/Core/Goals.lean` の `AuditLine` である。
+1 行の形は `Googology/Core/Goals.lean` の `AuditLine` である。
 
 ```lean
 structure AuditLine where
@@ -601,7 +601,8 @@ README-ja.md:35: ordinal: row "1 行の DBMS": column injective: expected "✅",
 | `Googology/Cofinal.lean` | `Eval.Cofinal`、`Eval.Cofinal.rank_eq`、`Eval.cofinal_of_rank_eq`、`Eval.Cofinal.std`、`Rewrite.rank_map_of_cofinal`、`StepHom.cofinal`、`Equiv.cofinal` | `Googology.Rank` だけ |
 | `Googology/Goals/Basic.lean` | `OrdGoals`、`TransGoals` | `Googology.Core.Goals`、`Googology.Rank` |
 | `Googology/Goals.lean` | 具体的な記録と、リスト `Googology.Goals.audit` | `Googology.Goals.Basic` と、必要な表記と翻訳 |
-| `test/GoalsAudit.lean` | 監査の結果を出力する | `Googology.Goals`、`Lean` |
+| `test/GoalsAudit.lean` | 本体の監査結果を出力する | `Googology.Goals`、`Lean` |
+| `tss/ReadmeAudit.lean` | TSS を含むルート README の監査結果を出力する | `GoogologyTSS`、`Lean` |
 | `scripts/check_readme.py` | 検査 | Python 3 の標準ライブラリだけ |
 
 `Googology/Core.lean` は `Googology.Core.Goals` を import する。`Googology.lean` は

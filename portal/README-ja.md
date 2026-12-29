@@ -4,7 +4,7 @@
 
 巨大数の表記の形式証明をリポジトリごとにまとめる。
 
-- 状態は 2026-09-26 の時点のもの。
+- 2026-09-26 時点の一覧に、その後の成果を追記している。
 - 完了の ✅ は、主定理が `sorry` と独自の公理なしで証明されていることをいう。
 - googology-lean の中のものは、このリポジトリの中へのリンクにした。
 
@@ -18,6 +18,7 @@
 | 1-Y | [Phyrion1343/1Y-Well-Ordering-Lean](https://github.com/Phyrion1343/1Y-Well-Ordering-Lean) | Phyrion | Phyrion | 構成可能宇宙 L の Σ₁ 初等性（Adequate 順序数、Skolem 包と凝縮） | ✅ |
 | 1-Y | [koteitan/1y-wo-por](https://github.com/koteitan/1y-wo-por) | koteitan（組合せの層は Phyrion 氏の Lean を移した） | koteitan | patterns of resemblance（層つきの Σ₁ 初等性。Phyrion 氏の組合せの層はそのまま使う） | ✅ |
 | 0-Y | [Phyrion1343/0Y-Well-Ordering-Lean](https://github.com/Phyrion1343/0Y-Well-Ordering-Lean) | Phyrion（BMS の整礎性は EgoFakeFantasy 氏の形式化に頼る） | Phyrion | 符号化と復号による BMS への順序同型 | ✅ |
+| BMS（全行数・非標準も含む） | [koteitan/bms-wo-sigma-1](https://github.com/koteitan/bms-wo-sigma-1) | koteitan | koteitan | 各層で Σ₁ 初等性だけを使って有限反映を示し、展開で最後の列の順序数ラベルが下がることを証明 | ✅ |
 | BMS | [koteitan/bms-elem-pattern](https://github.com/koteitan/bms-elem-pattern) | koteitan | koteitan | Carlson の構造 R_N（Σ₁, …, Σ_N 初等部分構造）のラベルと有限反映 | ✅ |
 | BMS | [koteitan/dh-bms-wf-formal](https://github.com/koteitan/dh-bms-wf-formal) | koteitan | DH | 論文の証明（安定ラベルと有限反映）に忠実に写す | ✅ |
 | 標準トリオ数列（SRO を含む） | [googology-lean TSS](../tss/README-ja.md) | koteitan | koteitan | 拡張ブーフホルツ ψ への評価の下降性（3 行 BMS の整礎性を使用） | ✅ |

@@ -5,13 +5,8 @@ import Lean
 # The audit of the goal records
 
 Prints, in format `1` of section 2.2 of `spec.md`, one line per record and
-column, and then the axioms the records use.  `scripts/check_readme.py`
-compares the output with the tables of `README.md` and `README-ja.md`:
-
-```sh
-lake env lean test/GoalsAudit.lean > audit.txt
-python3 scripts/check_readme.py --audit audit.txt
-```
+column, and then the axioms the records use.  For the root README tables, use
+`tss/ReadmeAudit.lean` to include the TSS ordinal translation as well.
 -/
 
 -- The first line is not a marker, so that the prefix a runner puts before a
