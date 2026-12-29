@@ -41,6 +41,8 @@ flowchart LR
   bms2 -->|pairOrdTerm| exb
   ssoss -->|o: (0,0,2) 未満| exb
   ssoss -.->|o?: 候補, 証明なし| exb
+  exb -->|toTrio| tss
+  tss -->|toPsi| exb
   exb -->|trioE2: p0 W_a, a は W 未満, 添字は 0 か 1| bms3
   exb -.->|trioMatrixLSt: p0 W_a| bms3
   ord -.->|trioRuleMatrixSt: ラベル a| bms3
@@ -59,6 +61,7 @@ flowchart LR
 | `read 0` | `Googology/Trans/BMS/ExBuchholz/Basic.lean:49` | 標準形の 1 行の行列 |
 | `unread 0` | `Googology/Trans/BMS/ExBuchholz/Basic.lean:197` | 添字がすべて 0 の標準形（e0 未満） |
 | `pairOrdTerm` | `Googology/Trans/BMS/ExBuchholz/PSS/Rank.lean:344` | ペア数列。確かめるのは次の 2 つだけ: 最初の列が (0,0)、値が `p0(W_w)` 未満の標準形 |
+| `toTrio`、`toPsi` | [GoogologyTSS](../../tss/README-ja.md) | 可算標準項と SRO 未満の標準トリオ数列 |
 | `trioE2` | `Googology/Trans/ExBuchholz/BMS/Trio/TrioFixStripTree.lean:113` | `p0(W_a)` の形。`a` は標準形、`0 < a < W`、`a` の添字はすべて 0 か 1 |
 | `trioMatrixLSt` | `Googology/Trans/ExBuchholz/BMS/Trio/TrioFixStrip.lean:422` | `p0(W_a)` の形。`--wide` のときだけ |
 | `trioRuleMatrixSt` | `Googology/Trans/ExBuchholz/BMS/Trio/TrioFixStrip.lean:410` | シートのラベル `a`。`p0(W_a)` として読む。`--wide` のときだけ |

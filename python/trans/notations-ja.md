@@ -24,6 +24,7 @@
 | `bmsN` | | `N` 行の BMS、`N ≥ 1` | `List (List Nat)`、長さ `N` の列 | 入力、出力 |
 | `dbms1`、`dbms2`、…、`dbmsN` | | `N` 行の DBMS | BMS と同じ | 入力、出力 |
 | `bms`、`dbms` | | BMS / DBMS。`N` は項から決める | BMS と同じ | 入力、出力 |
+| `tss` | | SRO 未満の標準トリオ数列（`bms3` と同じ書式） | `Ytosk.Mat` | 入力、出力 |
 | `exb` | | 拡張ブーフホルツ ψ | `Notation.ExBuchholz.Term` | 入力、出力 |
 | `ord` | | トリオのシートのラベルとしての順序数 | `Trans.BMS.TrioRules.Od` | 入力 |
 | `inacc` | | ω 個の弱到達不能基数の上の ψ | `Notation.InaccPsi.Term` | 入力、出力 |

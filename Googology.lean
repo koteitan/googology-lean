@@ -12,6 +12,7 @@ import Googology.Trans
 import Googology.Goals
 import Googology.Goals.PairReach
 import Googology.Goals.PairStepBound
+import Googology.Goals.TrioReach
 import Googology.Trans.BMS.PoR.PSS.SC
 import Googology.Trans.BMS.PoR.PSS.Phi
 import Googology.Trans.BMS.PoR.PSS.TR

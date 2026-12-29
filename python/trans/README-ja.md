@@ -4,7 +4,13 @@
 
 `trans` は、ある表記の項を別の表記に変換します。使う写像は、この Lean ライブラリの翻訳写像（`Googology/Trans/`）を Python に移したものです。
 
+[標準 TSS と ψ の相互変換](../../tss/README-ja.md) には `tss` を使います。
+`trio` は従来どおり `bms3` の別名です。初回にリポジトリのルートから `(cd tss && lake env true)` を実行するか、
+`TRIO_ROOT` に [koteitan/trio](https://github.com/koteitan/trio) のルートを指定します。Python だけなら Lean のビルドは不要です。
+
 ```
+python/trans/trans --from exb --to tss 'p0(W_w)'            # (0,0,0)(1,1,1)
+python/trans/trans --from tss --to exb '(0)(1,1,1)'         # p0(W_w)
 python/trans/trans --from pss --to exb "(0,0)(1,1)(2,2)"     # p0(W_2)
 python/trans/trans --from exb --to trio e0                   # (0,0,0)(1,1,0)
 python/trans/trans --from prim --to dbms2 --path "0,1,2"     # 経路を stderr に出す

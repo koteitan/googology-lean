@@ -20,6 +20,7 @@
 | 0-Y | [Phyrion1343/0Y-Well-Ordering-Lean](https://github.com/Phyrion1343/0Y-Well-Ordering-Lean) | Phyrion（BMS の整礎性は EgoFakeFantasy 氏の形式化に頼る） | Phyrion | 符号化と復号による BMS への順序同型 | ✅ |
 | BMS | [koteitan/bms-elem-pattern](https://github.com/koteitan/bms-elem-pattern) | koteitan | koteitan | Carlson の構造 R_N（Σ₁, …, Σ_N 初等部分構造）のラベルと有限反映 | ✅ |
 | BMS | [koteitan/dh-bms-wf-formal](https://github.com/koteitan/dh-bms-wf-formal) | koteitan | DH | 論文の証明（安定ラベルと有限反映）に忠実に写す | ✅ |
+| 標準トリオ数列（SRO を含む） | [googology-lean TSS](../tss/README-ja.md) | koteitan | koteitan | 拡張ブーフホルツ ψ への評価の下降性（3 行 BMS の整礎性を使用） | ✅ |
 | トリオ数列 | [koteitan/trio](https://github.com/koteitan/trio) | koteitan | koteitan | 構文的な証明 | 未完成 |
 | ペア数列 | [koteitan/pss-proof](https://github.com/koteitan/pss-proof) | koteitan | P進大好きbot（変換写像の全単射性は Naruyoko 氏） | Buchholz の ψ の項への翻訳 Trans | ✅ |
 | ペア数列 | [koteitan/yet-another-pss-proof](https://github.com/koteitan/yet-another-pss-proof) | koteitan | koteitan | 構文的証明 | ✅ |
@@ -35,7 +36,7 @@
 | 原始数列 ⇒ 拡張ブーフホルツの ψ | googology-lean [Trans/BMS/ExBuchholz](../Googology/Trans/BMS/ExBuchholz/README-ja.md) | koteitan | koteitan | koteitan | 原始数列を ψ₀(Ω) 未満の標準形の項に読む写像。全単射で、展開と可換、値が展開の階数に等しく、共終 | 展開の模倣（一歩を一歩に写す）と、値が展開の階数に等しいこと | ✅ |
 | ペア数列 ⇒ 拡張ブーフホルツの ψ | googology-lean [Trans/BMS/ExBuchholz/PSS](../Googology/Trans/BMS/ExBuchholz/PSS/README-ja.md) | P進大好きbot（Trans） | koteitan | koteitan（Trans の全単射性は Naruyoko 氏） | ψ₀(Ω_ω) 未満の標準形への全単射、値が展開の階数に等しく、共終。一歩を一歩には写さない（反証済み） | 順序数への翻訳と、値が展開の階数に等しいこと | ✅ |
 | 拡張ブーフホルツの ψ ⇒ トリオ数列 | googology-lean [Trans/ExBuchholz/BMS](../Googology/Trans/ExBuchholz/BMS/README-ja.md) | koteitan | koteitan | koteitan | ψ₀(Ω_α)（α < ε₀）のトリオ行列の規則、ψ₀(Ω₂) 未満での標準形と順序、単射性 | 規則の写像の機械検査と、BM4-Analysis シートとの突き合わせ | 🚧ψ₀(Ω₂) |
-| 拡張ブーフホルツの ψ ⇒ トリオ数列 | [koteitan/trio ebp2bms](https://github.com/koteitan/trio/tree/main/ebp2bms) | koteitan | なし | ψ₀(Ω_ω) 以下は koteitan（ペア数列の形式証明）。その先はなし | ψ₀(Ω_α)（α < Λ）に対応するトリオ数列の標準形の一般式と対応表 | ψ₀(Ω_ω) 以下はペア数列の形式証明による。その先は BM4-Analysis シートとの数値の照合 | 🚧ψ₀(Ω_ω) |
+| 拡張ブーフホルツの ψ ⇔ SRO 未満の標準トリオ数列 | [koteitan/trio ebp2bms](https://github.com/koteitan/trio/tree/main/ebp2bms) ・ [Lean での接続](../tss/README-ja.md) | Ytosk、hemisemidemipresent、koteitan | koteitan | koteitan | 可算標準項との全単射、順序、到達関係、共終性、階数の一致 | 各段で標準化する評価とその逆写像 | ✅ |
 | 拡張ブーフホルツの ψ ⇒ 3 行の DBMS | [koteitan/trio ebp2dbms](https://github.com/koteitan/trio/tree/main/ebp2dbms) | koteitan と MrredsharkFan | なし | なし | ψ₀(Ω_α) に対応する 3 行の DBMS の標準形の対応表 | 拡張ブーフホルツの ψ ⇒ トリオ数列の一般式に、MrredsharkFan 氏の bmsToDbms を合成し、その変換と数値で照合 | 🚧ψ₀(Ω_ω) |
 | BMS ⇒ BMS | googology-lean [Trans/BMS/BMS](../Googology/Trans/BMS/BMS/README-ja.md) | koteitan | koteitan | koteitan | 原始数列 ⇒ ペア数列と、r 行 ⇒ r + 1 行（下に 0 の行を足す）。展開と可換で単射、階数を保ち、共終。全射でない（反証済み） | 展開の模倣 | ✅ |
 | DBMS ⇒ BMS | googology-lean [Trans/DBMS/BMS](../Googology/Trans/DBMS/BMS/README-ja.md) | koteitan | koteitan | koteitan | 1 行の DBMS ⇒ 原始数列は全単射。r 行の DBMS ⇒ r 行の BMS（全配列）は展開と可換で単射、階数を保ち、共終。後者の全射性は未証明 | 展開の模倣 | 🚧 |

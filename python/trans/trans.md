@@ -41,6 +41,8 @@ flowchart LR
   bms2 -->|pairOrdTerm| exb
   ssoss -->|o: below (0,0,2)| exb
   ssoss -.->|o?: candidate, not proved| exb
+  exb -->|toTrio| tss
+  tss -->|toPsi| exb
   exb -->|trioE2: p0 W_a, a below W, subscripts 0 or 1| bms3
   exb -.->|trioMatrixLSt: p0 W_a| bms3
   ord -.->|trioRuleMatrixSt: label a| bms3
@@ -59,6 +61,7 @@ The labels of the arrows:
 | `read 0` | `Googology/Trans/BMS/ExBuchholz/Basic.lean:49` | standard one-row matrices |
 | `unread 0` | `Googology/Trans/BMS/ExBuchholz/Basic.lean:197` | standard terms with every subscript 0, i.e. below ε₀ |
 | `pairOrdTerm` | `Googology/Trans/BMS/ExBuchholz/PSS/Rank.lean:344` | pair sequences; first column (0,0) and value a standard term below `p0(W_w)` are checked |
+| `toTrio`, `toPsi` | [GoogologyTSS](../../tss/README.md) | countable standard terms and standard trio sequences below SRO |
 | `trioE2` | `Googology/Trans/ExBuchholz/BMS/Trio/TrioFixStripTree.lean:113` | `p0(W_a)`, `a` standard, `0 < a < W`, every subscript of `a` 0 or 1 |
 | `trioMatrixLSt` | `Googology/Trans/ExBuchholz/BMS/Trio/TrioFixStrip.lean:422` | `p0(W_a)`, `--wide` only |
 | `trioRuleMatrixSt` | `Googology/Trans/ExBuchholz/BMS/Trio/TrioFixStrip.lean:410` | a sheet label `a`, read as `p0(W_a)`; `--wide` only |

@@ -7,7 +7,7 @@ An edge refuses an input outside its domain by raising DomainError.
 
 import re
 
-from . import bms, por, pss, ssoss, ssoss_candidate, trio, trio_rules
+from . import bms, por, pss, ssoss, ssoss_candidate, trio, trio_rules, tss
 from notation import exb
 from notation.exb_std import is_ot, lt
 from .errors import DomainError
@@ -64,6 +64,8 @@ class Edge:
 
 
 FIXED = [
+    Edge('exb', 'tss', tss.to_trio, 'toTrio', 'tss/GoogologyTSS.lean'),
+    Edge('tss', 'exb', tss.to_psi, 'toPsi', 'tss/GoogologyTSS.lean'),
     Edge('dbms1', 'bms1', lambda m: m, 'l1ToPrim',
          'Googology/Trans/DBMS/BMS/OneRowL.lean:113'),
     Edge('bms1', 'dbms1', lambda m: m, 'primToL1',

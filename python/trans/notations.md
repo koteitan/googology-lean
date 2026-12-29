@@ -31,6 +31,7 @@ is given, so that a printed term and a Lean `#eval` can be compared.
 | `bmsN` | | BMS with `N` rows, `N ≥ 1` | `List (List Nat)`, columns of length `N` | in, out |
 | `dbms1`, `dbms2`, …, `dbmsN` | | DBMS with `N` rows | as BMS | in, out |
 | `bms`, `dbms` | | BMS / DBMS, `N` read from the term | as BMS | in, out |
+| `tss` | | standard trio sequences below SRO (same syntax as `bms3`) | `Ytosk.Mat` | in, out |
 | `exb` | | extended Buchholz ψ | `Notation.ExBuchholz.Term` | in, out |
 | `ord` | | ordinals as the trio sheet labels | `Trans.BMS.TrioRules.Od` | in |
 | `inacc` | | ψ over ω weakly inaccessibles | `Notation.InaccPsi.Term` | in, out |

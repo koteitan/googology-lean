@@ -23,6 +23,9 @@ class System:
 
 
 FIXED = {
+    'tss': System('tss', 'standard BM4 trio sequences below SRO',
+                  lambda s: matrix.parse(s, 3), matrix.show,
+                  lambda m: '[' + ', '.join(map(str, m)) + ']'),
     'exb': System('exb', 'extended Buchholz psi', exb.parse, exb.show, exb.lean),
     'ord': System('ord', 'ordinals as the trio sheet labels', label.parse, None, label.lean),
     'inacc': System('inacc', 'psi over w weakly inaccessibles', inacc.parse, inacc.show,

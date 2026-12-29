@@ -5,7 +5,13 @@
 `trans` converts a term of one notation into another, using Python ports of the
 translation maps of this Lean library (`Googology/Trans/`).
 
+Use `tss` for the [bijection between standard TSS and ψ](../../tss/README.md).
+The name `trio` remains an alias for `bms3`. From the repository root run `(cd tss && lake env true)` once or set
+`TRIO_ROOT` to the root of a [koteitan/trio](https://github.com/koteitan/trio) checkout. Python needs no Lean build.
+
 ```
+python/trans/trans --from exb --to tss 'p0(W_w)'            # (0,0,0)(1,1,1)
+python/trans/trans --from tss --to exb '(0)(1,1,1)'         # p0(W_w)
 python/trans/trans --from pss --to exb "(0,0)(1,1)(2,2)"     # p0(W_2)
 python/trans/trans --from exb --to trio e0                   # (0,0,0)(1,1,0)
 python/trans/trans --from prim --to dbms2 --path "0,1,2"     # path on stderr

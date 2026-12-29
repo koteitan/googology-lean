@@ -34,16 +34,16 @@ Some text. The tables may move; headings may change.
 
 Text between tables.
 
-| notation | defined | injective | surjective | decreases on expansion | equals the rank | order-preserving |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| one-row DBMS | {Y} |  | {Y} | {Y} | {Y} | {Y} |
-| Y sequence |  |  |  |  |  |  |
+| notation | defined | injective | surjective | decreases on expansion | cofinal | equals the rank | order-preserving |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| one-row DBMS | {Y} |  | {Y} | {Y} | {Y} | {Y} | {Y} |
+| Y sequence |  |  |  |  |  |  |  |
 
 | from \\\\ to | primitive sequences | BMS, `r` rows | one-row DBMS |
 |---|:-:|:-:|:-:|
 | primitive sequences | {D} |  |  |
 | BMS, `r` rows |  | {D} |  |
-| one-row DBMS | {Y}{Y}{Y}{N}{N}{Y} |  | {D} |
+| one-row DBMS | {Y}{Y}{Y}{N}{N}{Y}{Y} |  | {D} |
 
 | name | statement |
 |---|---|
@@ -57,16 +57,16 @@ JA = f"""# 題
 | BMS | {Y} | {Y} | {Y} |
 | 拡張ブーフホルツ ψ | {Y} | {Y} |  |
 
-| 表記 | 定義 | 単射性 | 全射性 | 展開で値が下がる | 階数と一致 | 順序を保つ |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| 1 行の DBMS | {Y} |  | {Y} | {Y} | {Y} | {Y} |
-| Y 数列 |  |  |  |  |  |  |
+| 表記 | 定義 | 単射性 | 全射性 | 展開で値が下がる | 共終性 | 階数と一致 | 順序を保つ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 行の DBMS | {Y} |  | {Y} | {Y} | {Y} | {Y} | {Y} |
+| Y 数列 |  |  |  |  |  |  |  |
 
 | 翻訳元＼翻訳先 | 原始数列 | BMS `r` 行 | 1 行の DBMS |
 |---|:-:|:-:|:-:|
 | 原始数列 | {D} |  |  |
 | BMS `r` 行 |  | {D} |  |
-| 1 行の DBMS | {Y}{Y}{Y}{N}{N}{Y} |  | {D} |
+| 1 行の DBMS | {Y}{Y}{Y}{N}{N}{Y}{Y} |  | {D} |
 """
 
 
@@ -100,9 +100,9 @@ GOALS = (
     notation("G.bmsNotation", "BMS", "BMS", P, P)
     + nonstd("G.bmsNonStd", "BMS", "BMS", P)
     + notation("G.exbNotation", "extended Buchholz's ψ", "拡張ブーフホルツ ψ", P, P)
-    + ordinal("G.dbms1Ord", "one-row DBMS", "1 行の DBMS", [P, R, P, P, P, P])
+    + ordinal("G.dbms1Ord", "one-row DBMS", "1 行の DBMS", [P, R, P, P, P, P, P])
     + between("G.dbms1ToPrss", ("one-row DBMS", "1 行の DBMS"),
-              ("primitive sequences", "原始数列"), [P, P, P, R, O, P])
+              ("primitive sequences", "原始数列"), [P, P, P, R, O, P, P])
 )
 
 
@@ -165,10 +165,10 @@ class SplitAndFind(unittest.TestCase):
         self.assertFalse(cr.allowed("notation", D))
         self.assertTrue(cr.allowed("between", D))
         self.assertTrue(cr.allowed("between", ""))
-        self.assertTrue(cr.allowed("between", Y * 3 + N * 3))
-        self.assertFalse(cr.allowed("between", Y * 5))
-        self.assertFalse(cr.allowed("between", Y * 7))
-        self.assertFalse(cr.allowed("between", Y * 5 + "x"))
+        self.assertTrue(cr.allowed("between", Y * 3 + N * 4))
+        self.assertFalse(cr.allowed("between", Y * 6))
+        self.assertFalse(cr.allowed("between", Y * 8))
+        self.assertFalse(cr.allowed("between", Y * 6 + "x"))
 
 
 class Marks(unittest.TestCase):
@@ -184,7 +184,7 @@ class Marks(unittest.TestCase):
         self.assertEqual(cr.expected_mark(o, "ordinal", "1 行の DBMS", "rank"), Y)
         b = a.tables["en"]["between"]
         self.assertEqual(cr.expected_mark(b, "between", "one-row DBMS",
-                                          "primitive sequences"), Y * 3 + N * 2 + Y)
+                                          "primitive sequences"), Y * 3 + N * 2 + Y * 2)
         self.assertEqual(cr.expected_mark(b, "between", "BMS, `r` rows",
                                           "one-row DBMS"), "")
         self.assertEqual(cr.expected_mark(b, "between", "one-row DBMS",
@@ -206,8 +206,8 @@ class Compare(unittest.TestCase):
         self.assertEqual(self.run_check(), [])
 
     def test_variation_selector_and_spaces_are_ignored(self):
-        en = EN.replace(f"| one-row DBMS | {Y}{Y}{Y}{N}{N}{Y} |",
-                        f"| one-row DBMS | {Y}️ {Y}{Y} {N}{N}{Y} |")
+        en = EN.replace(f"| one-row DBMS | {Y}{Y}{Y}{N}{N}{Y}{Y} |",
+                        f"| one-row DBMS | {Y}️ {Y}{Y} {N}{N}{Y}{Y} |")
         self.assertEqual(self.run_check(en=en), [])
 
     def test_wrong_mark_first_table(self):
@@ -225,8 +225,8 @@ class Compare(unittest.TestCase):
             f'README-ja.md:10: ordinal: row "1 行の DBMS": column injective: '
             f'expected "", found "{Y}"'])
 
-    def test_six_marks_per_column(self):
-        en = EN.replace(f"{Y}{Y}{Y}{N}{N}{Y}", f"{Y}{Y}{Y}{Y}{N}{N}")
+    def test_seven_marks_per_column(self):
+        en = EN.replace(f"{Y}{Y}{Y}{N}{N}{Y}{Y}", f"{Y}{Y}{Y}{Y}{N}{Y}{N}")
         out = self.run_check(en=en)
         self.assertEqual(out, [
             f'README.md:27: between: row "one-row DBMS": target "primitive '
@@ -235,18 +235,18 @@ class Compare(unittest.TestCase):
             f'sequences": column rank: expected "{Y}", found "{N}"'])
 
     def test_blank_cell_where_marks_expected(self):
-        en = EN.replace(f"| one-row DBMS | {Y}{Y}{Y}{N}{N}{Y} |  | {D} |",
+        en = EN.replace(f"| one-row DBMS | {Y}{Y}{Y}{N}{N}{Y}{Y} |  | {D} |",
                         f"| one-row DBMS |  |  | {D} |")
         out = self.run_check(en=en)
         self.assertEqual(len(out), 1)
-        self.assertIn('cell: expected "' + Y * 3 + N * 2 + Y + '", found ""', out[0])
+        self.assertIn('cell: expected "' + Y * 3 + N * 2 + Y * 2 + '", found ""', out[0])
 
     def test_marks_where_no_record(self):
         ja = JA.replace(f"| BMS `r` 行 |  | {D} |  |",
-                        f"| BMS `r` 行 |  | {D} | {Y * 6} |")
+                        f"| BMS `r` 行 |  | {D} | {Y * 7} |")
         out = self.run_check(ja=ja)
         self.assertEqual(len(out), 1)
-        self.assertIn('target "1 行の DBMS": cell: expected "", found "' + Y * 6 + '"',
+        self.assertIn('target "1 行の DBMS": cell: expected "", found "' + Y * 7 + '"',
                       out[0])
 
     def test_diagonal(self):
@@ -262,13 +262,13 @@ class Compare(unittest.TestCase):
         self.assertEqual(out, [
             'README.md:13: notation: row "BMS": column wf: not an allowed form: '
             'found "yes"'])
-        en = EN.replace(f"{Y}{Y}{Y}{N}{N}{Y}", f"{Y}{Y}{Y}{N}{N}")
+        en = EN.replace(f"{Y}{Y}{Y}{N}{N}{Y}{Y}", f"{Y}{Y}{Y}{N}{N}")
         out = self.run_check(en=en)
         self.assertEqual(len(out), 1)
         self.assertIn("not an allowed form", out[0])
 
     def test_row_missing(self):
-        goals = GOALS + ordinal("G.x", "ω-Y", "ω-Y", [P] * 6)
+        goals = GOALS + ordinal("G.x", "ω-Y", "ω-Y", [P] * 7)
         out = self.run_check(a=audit(goals))
         self.assertEqual(out, [
             'README.md:18: ordinal: row "ω-Y": not in the table',
@@ -276,7 +276,7 @@ class Compare(unittest.TestCase):
 
     def test_target_missing(self):
         goals = GOALS + between("G.x", ("primitive sequences", "原始数列"),
-                                ("pair sequences", "ペア数列"), [P] * 6)
+                                ("pair sequences", "ペア数列"), [P] * 7)
         out = self.run_check(a=audit(goals))
         self.assertIn('README.md:23: between: target "pair sequences": '
                       'not a column header', out)
@@ -292,7 +292,7 @@ class Compare(unittest.TestCase):
                             for m in out))
 
     def test_row_count_differs(self):
-        ja = JA.replace("| Y 数列 |  |  |  |  |  |  |\n", "")
+        ja = JA.replace("| Y 数列 |  |  |  |  |  |  |  |\n", "")
         out = self.run_check(ja=ja)
         self.assertEqual(out, [
             "README-ja.md:8: ordinal: 1 rows, but README.md has 2 rows (line 18)"])
@@ -371,12 +371,12 @@ class AuditValidity(unittest.TestCase):
                                + notation("s", "Bashicu", "BMS", P, P)),
                          "more than one en label")
         # In the table between, sources and targets are one set of labels.
-        self.assertFatal(audit(between("r", ("a", "A"), ("b", "B"), [P] * 6)
-                               + between("s", ("b", "X"), ("a", "A"), [P] * 6)),
+        self.assertFatal(audit(between("r", ("a", "A"), ("b", "B"), [P] * 7)
+                               + between("s", ("b", "X"), ("a", "A"), [P] * 7)),
                          "more than one ja label")
         # The same label in two different tables may be paired differently.
         cr.parse_audit(audit(notation("r", "Y", "Y 数列", P, P)
-                             + ordinal("s", "Y", "Y", [P] * 6)))
+                             + ordinal("s", "Y", "Y", [P] * 7)))
 
 
 class ReadmeValidity(unittest.TestCase):
@@ -459,13 +459,19 @@ def synthesize_audit(en_text, ja_text):
     for er, jr in zip(en_b.rows, ja_b.rows):
         for (te, tj), cell in zip(targets, er.cells[1:]):
             cell = cr.normalize(cell)
-            if len(cell) == 6:
+            if len(cell) == len(cr.COLUMNS["between"]):
                 goals += between("R", (er.cells[0], jr.cells[0]), (te, tj),
                                  [P if ch == Y else R for ch in cell])
     return audit(goals)
 
 
 class RealReadme(unittest.TestCase):
+    def test_tss_readme_parses(self):
+        root = Path(__file__).resolve().parent.parent / "tss"
+        en = (root / "README.md").read_text(encoding="utf-8")
+        ja = (root / "README-ja.md").read_text(encoding="utf-8")
+        self.assertEqual(cr.check(synthesize_audit(en, ja), en, ja), [])
+
     def test_real_readme_parses(self):
         root = Path(__file__).resolve().parent.parent
         try:

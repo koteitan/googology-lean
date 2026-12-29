@@ -1,0 +1,19 @@
+name = "googologyTSS"
+defaultTargets = ["GoogologyTSS", "TSSCheck"]
+
+# Resolve ebp2bms's googology dependency to the checkout containing this file.
+[[require]]
+name = "googology"
+path = ".."
+
+[[require]]
+name = "ebp2bms"
+git = "https://github.com/koteitan/trio"
+rev = "7f7e7a24b4e8e1608a03181989e2e0428237d52e"
+subDir = "ebp2bms/lean"
+
+[[lean_lib]]
+name = "GoogologyTSS"
+
+[[lean_lib]]
+name = "TSSCheck"
