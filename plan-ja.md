@@ -7,7 +7,7 @@ README の表のセルごとに、残りの作業を並べる。いま作業し�
 - Wilken の主張：Core(R₂⁺) = ψ_{Ω₁}(I_ω)（[Trans/PoR/InaccPsi](Googology/Trans/PoR/InaccPsi/README-ja.md)）
   - Lean：Wilken の系と InaccPsi の間の写像
     - R₂^C を Lean で、そして ν_C への鎖：ライブラリ全体が sorry 無しで作られる。引用した公理の一覧は [LEAN-ja.md](Googology/Trans/PoR/InaccPsi/LEAN-ja.md) にある。
-      - 済み（仮定は S だけ）：領域 A は閉じた（A3 は Γ(1) まで、すべての n で WnEnt3 S n）。直した系で Γ(k) の上の層の前線（k+1 < ε₀）。公理 111 個。
+      - 済み（仮定は S だけ）：領域 A は閉じた（A3 は Γ(1) まで、すべての n で WnEnt3 S n）。直した系で Γ(k) の上の層の前線（k+1 < ε₀）。公理 95 個。
       - ほかに：Γ_{ρ+3} より下で IMG。基底 0 の頂点の原子はすべての指数で動く。UPPER・LOWER・cap をセルに沿って運ぶ。YbIF ⇒ XoR の被覆の補題。
       - 道 xoRoadH（仮定：前線より上で UPPER、LOWER、cap。L(ω+1) ≤ ν_C のとき WdThLow、WdEQfar。XoRealB。XoSup）：ν_C = L(ω+1)。
       - 骨組み（[STATUS.md](https://github.com/koteitan/googology-lean/blob/feature/r2-skel/Googology/Trans/PoR/InaccPsi/R2Skel/STATUS.md)）：sorry の葉 51。OPEN 27（L 26、M 1）、SUSPECT 2、REFUTED 6（skLaySys）。道の上は OPEN 21（L）。根が空虚かは未定。
@@ -22,7 +22,9 @@ README の表のセルごとに、残りの作業を並べる。いま作業し�
   - M ≥ (0,0,0)(1,1,1)(2,2,2)：検査していない
   - プログラムの定義を短くする
 - 順序数への翻訳写像の表
-  - 3 行以上の DBMS：3 行の DBMS と 3 行の BMS が同じ順序数になること（残りは `TrioPushStd`）
+  - 3 行の DBMS と BMS の順序型は一致した。個別の生成元の中身と、対応する対角生成元の階数を比較する。
+    - 第 2 の対角生成元では、親から末尾までの距離が 3 以上で、コピーが通常の展開結果の先頭部分と一致しない場合が残る。
+    - その先の生成元にも上からの評価を広げる。
 - 表記の間の翻訳写像の表
   - 拡張ブーフホルツ ψ → トリオ数列（✅❌❌✅❌❌）：p0(Λ) 未満で順序を保つこと（規則の修正の続き、`CalibRd200`、`TrioFixFuel`）
 - ライブラリの配置：`BMS/common/` が拡張ブーフホルツ ψ に依存しないようにする

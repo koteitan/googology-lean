@@ -2,6 +2,8 @@
 
 # $`R_2^+`$ in Lean: $`R_2^C`$, the core, FRAG, the restart blocks up to $`\Lambda_{\varepsilon_{x+2}}`$, NU-CT, and LIFT-0 at every level
 
+The axiom counts below record earlier stages. The current citation files contain 95 axiom declarations including constants. The finite partial isomorphism definition of $`R_1^+`$ yields the short interval criterion and the enumeration of points reaching infinity. Finite nests of every depth exist and the core is countable as a set. The assertion that the core is an initial segment remains an assumption from the proof of Carlson’s Theorem 14.14.
+
 This page describes the Lean files of the directory [R2/](R2/) (namespace `Googology.Trans.PoR.InaccPsi.R2`), added in the fortieth round ([SHIFT10.md](SHIFT10.md) §3.3, stage 1), the
 forty-first round ([SHIFT11.md](SHIFT11.md) §1.3, stage 2) the forty-second round ([SHIFT11.md](SHIFT11.md) §2.3, stage 3), the forty-third round ([SHIFT11.md](SHIFT11.md) §3.3, stage 4) the forty-fourth round ([SHIFT12.md](SHIFT12.md) §1.3, stage 5), the forty-fifth round ([SHIFT12.md](SHIFT12.md) §2.3, stage 6) the forty-sixth round ([SHIFT12.md](SHIFT12.md) §3.3, stage 7) the forty-seventh round ([SHIFT13.md](SHIFT13.md) §1.3, stage 8) and the forty-eighth round ([SHIFT13.md](SHIFT13.md) §2.3, stage 9). Every file builds as a module with the whole library (`lake build`, green, no `sorry`). The audit of each stage found every axiom
 faithful to the paper it cites, every definition right, and every main theorem proved by Lean; it found no fatal and no blocking point.

@@ -1,1 +1,1 @@
-import Googology.Notation.SSOSS.System
+import Googology.Notation.SSOSS.Order

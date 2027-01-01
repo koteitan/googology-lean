@@ -1,3 +1,4 @@
+import Googology.Goals
 import Inverse.Correspondence
 
 /-!

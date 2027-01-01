@@ -1,4 +1,5 @@
-import Googology.Goals
+import Googology.Goals.Basic
+import Googology.Trans
 import Googology.Trans.ExBuchholz.BMS.Trio.TrioSucc
 import Googology.Trans.BMS.ExBuchholz.PSS.StepBound
 import Googology.Trans.DBMS.BMS.ThreeRowLift
@@ -6,7 +7,7 @@ import Googology.Trans.DBMS.BMS.ThreeRowLift
 /-!
 # Extended Buchholz terms → trio sequences
 
-This file uses exactly the map and domain of `exbToTrioGoals` in `Googology.Goals`.
+This file defines the map and domain used by `exbToTrioGoals` in `Googology.Goals`.
 Write M(α) for the image of ψ₀(Ω_α), α < ε₀.
 
 * `exbToTrioChecked` records the proofs and counterexamples for all fields.
@@ -29,6 +30,41 @@ namespace Googology.Goals
 open Googology.Trans.BMS Googology.Trans.PSS
 open Googology.Notation.ExBuchholz Googology.Notation.ExBuchholz.Term
 open Relation TrioCofinal TrioCofPsi TrioSucc
+
+/-- The trio matrix of `ψ_0(Ω_α)` by `omegaIndexMatrix`, and `[]` on every
+other term. -/
+def omegaIndexOf : Term → List (List Nat)
+  | .cons .nil (.cons α .nil .nil) .nil => omegaIndexMatrix α
+  | _ => []
+
+theorem omegaIndexOf_col_len (X : Term) : ∀ c ∈ omegaIndexOf X, c.length = 2 + 1 := by
+  unfold omegaIndexOf
+  split
+  · exact fun c hc => (WF3_omegaIndexMatrix _ c hc).1
+  · intro c hc
+    exact absurd hc (by simp)
+
+/-- Extended Buchholz's ψ → trio sequences, as a map into all three-row
+matrices on the entries. -/
+def exbToTrio (A : exbOT.State) : (bmsAllL 2).State :=
+  ⟨omegaIndexOf A.1, omegaIndexOf_col_len A.1⟩
+
+/-- The terms `ψ_0(Ω_α)` with `α < ε₀`: where `exbToTrio` is about. -/
+def TrioDom (A : exbOT.State) : Prop :=
+  ∃ α, OT α ∧ α < te0 ∧ A.1 = psi nil (psi α nil)
+
+/-- On its domain, `exbToTrio` is one to one (`omegaIndexMatrix_injective`,
+`Trans/ExBuchholz/BMS/Trio/TrioMono.lean`). -/
+theorem exbToTrio_injective : ∀ (_ : Unit) (a b : exbOT.State), TrioDom a → TrioDom b →
+    exbToTrio a = exbToTrio b → a = b := by
+  rintro _ a b ⟨α, hα, hαe, ha⟩ ⟨β, hβ, hβe, hb⟩ h
+  have h1 : omegaIndexOf a.1 = omegaIndexOf b.1 := congrArg Subtype.val h
+  rw [ha, hb] at h1
+  have h2 : omegaIndexMatrix α = omegaIndexMatrix β := h1
+  have h3 := omegaIndexMatrix_injective (α := ⟨α, hα, hαe⟩) (β := ⟨β, hβ, hβe⟩) h2
+  have hαβ : α = β := congrArg Subtype.val h3
+  subst hαβ
+  exact Subtype.ext (ha.trans hb.symm)
 
 /-- Reachability on the trio fragment, using the target of exbToTrio. -/
 theorem trio_transGen_iff (a b : (bmsAllL 2).State)
@@ -273,16 +309,22 @@ theorem exbToTrio_not_cofinal : ¬ (∀ (_ : Unit) a, TrioDom a → TrioCofinalA
 /-- Completed record for the original map on its original domain. -/
 def exbToTrioChecked : TransGoals (fun _ : Unit => exbOT) (fun _ => bmsAllL 2)
     (fun _ => TrioDom) (fun _ => exbToTrio) where
-  sourceEn := exbToTrioGoals.sourceEn
-  sourceJa := exbToTrioGoals.sourceJa
-  targetEn := exbToTrioGoals.targetEn
-  targetJa := exbToTrioGoals.targetJa
+  sourceEn := "extended Buchholz's ψ"
+  sourceJa := "拡張ブーフホルツ ψ"
+  targetEn := "trio sequences"
+  targetJa := "トリオ数列"
   preserves := .refuted exbToTrio_not_preserves
   commutes := .refuted exbToTrio_not_commutes
   injective := .proved exbToTrio_injective
   surjective := .refuted exbToTrio_not_surjective
   cofinal := .refuted exbToTrio_not_cofinal
   rank := .refuted exbToTrio_not_rank
+
+/-- Extended Buchholz's ψ → trio sequences: `omegaIndexMatrix`, transcribed
+from koteitan/trio, on the terms `ψ_0(Ω_α)` with `α < ε₀`, into all
+three-row matrices. -/
+def exbToTrioGoals : TransGoals (fun _ : Unit => exbOT) (fun _ => bmsAllL 2)
+    (fun _ => TrioDom) (fun _ => exbToTrio) := exbToTrioChecked
 
 open StepBound (Steps)
 

@@ -10,9 +10,10 @@ a standard pair sequence `M` puts its point at `o(M) = 1 + val(pairTerm M)`.
 ## Contents
 
 * `Main/Loc.lean`: localization ([W07a] Def 4.6) and bar ([CW12] Def 5.1) on `T¹`.
-* `Main/Cited.lean`: **the cited facts on `R₁⁺` as axioms** — Carlson's `≤₁` is a
-  constant `le1`; [W07b] Lemma 2.1, Theorem 2.2, Lemmas 3.3, 3.4, Cor 5.10;
-  and `core_eq_psi` (C3 with M13).
+* `Main/Components.lean`: Carlson's relation via finite copies, [W07b] Lemma 2.1,
+  Theorem 2.2, Lemmas 3.3 and 3.4. `Main/Cited.lean` assumes Corollary 5.10.
+* `core_eq_psi`: the upper bound follows by comparison with towers on diagonal
+  pair sequences and finite copies. Least realizations give the lower bound.
 * `Main/Basic.lean`, `Main/Nodes.lean`: consequences; the ordinals of nodes
   (Lemma 2.2, `o(add(a, b)) = o(a) + o(b)`).
 * `Main/Fold.lean`: **Lemma F** and **Prop 4.3** (the fold computes the reach,
@@ -31,8 +32,8 @@ a standard pair sequence `M` puts its point at `o(M) = 1 + val(pairTerm M)`.
   the provenance invariant of Theorem T.
 * `Main/Pattern.lean`: `V_M`, the pattern `Φ(M)`, `ι`, **Lemma 5.1**.
 * `Main/Iso.lean`: `ι` at a least realization (`iotaPat_eq_least`).
-* `Main/Cited3.lean`: **the cited facts for Theorems S⁺ and FIN as axioms** — base
-  transformation `π^{-1}` ([W07a] Def 5.1, Cor 5.4; [W07b] Cor 5.7, 5.10), [CW12]
+* `Main/Cited3.lean`: inverse base change from the forward isomorphism in
+  `R2.Cited`. Assumptions for S⁺ and FIN include the action on κ, [CW12]
   Lemma 5.7.1 (epsilon case), `ht` ([W07a] Thm 3.23, Lemma 3.27; [W07b] Lemma 4.5).
 * `Main/SPlus.lean`: **Theorem S⁺** (`splus`), rigidity at every base `σ ≥ 1`.
 * `Main/Fin.lean`: **Theorem FIN** (`finite_P1`), `P_1(α)` is finite.
@@ -52,7 +53,7 @@ a standard pair sequence `M` puts its point at `o(M) = 1 + val(pairTerm M)`.
 
 No `sorry`.  `#print axioms mainTheorem_mat`: `propext`, `Classical.choice`,
 `Quot.sound`, and the cited facts of `TR/Cited.lean`, `Main/Cited.lean`,
-`Main/Cited2.lean` and `Main/Cited3.lean`.  The Core Structure Theorem and [CW12] Cor 6.3
+`Main/Cited2.lean`, `Main/Cited3.lean` and `R2/Cited.lean`.  The Core Structure Theorem and [CW12] Cor 6.3
 are not used.
 -/
 
@@ -250,8 +251,202 @@ theorem cor72b : Set.range (fun M : {M : PS // CTPS M} =>
     have hC : CTPS l := ((isPair_iff l).mp hl).resolve_left hl0
     exact ⟨⟨l, hC⟩, by simp only; rw [(mainTheorem_mat hC).1]; exact e⟩
 
-/-- **Cor 7.2 (b), with C3**: the image of `ι ∘ Φ` is `Core(R₁) \ {0}`.  This uses the
-axiom `core_eq_psi` (C3 and the outside assumption M13). -/
+/-! ## The core and the bound of the pair notation
+
+A term with at most n nodes at level m is smaller than the tower
+of n+1 successive levels starting at m. Such towers are translations
+of the diagonal pair sequences. Thus the countable part of the notation
+system is bounded by the value of the Buchholz term for the pair limit.
+
+Every point represented by a nonempty standard pair sequence belongs to
+an isominimal set. In the opposite direction the finite copy criterion at
+T1bound moves any points above or at T1bound down, fixing everything below.
+-/
+
+namespace Towers
+
+def tower (k : ℕ) : ℕ → WP
+  | 0 => .th k []
+  | n+1 => .th k [tower (k+1) n]
+
+theorem lvl (k n : ℕ) : (tower k n).lvl = k := by cases n <;> rfl
+
+theorem nf (k n : ℕ) : NFP (tower k n) := by
+  induction n generalizing k with
+  | zero => exact .th (by simp) (by simp) .nil
+  | succ n ih =>
+    rw [tower]
+    exact .th (by simpa using ih (k+1)) (by simp [lvl]) (by simp)
+
+
+theorem bound (p : WP) (hp : NFP p) (n : ℕ) (hn : p.size ≤ n) :
+    p.val < (tower p.lvl n).val := by
+  induction p using WellFounded.induction (measure WP.size).wf generalizing n with
+  | h p ih =>
+    obtain ⟨k,a⟩ := p
+    have hp' := WP.size_pos (.th k a)
+    obtain _|n := n
+    · omega
+    change (WP.th k a).val < (tower k (n+1)).val
+    refine (val_lt_val_iff hp (show NFP (.th k [tower (k+1) n]) from nf k (n+1))).mpr
+      (Or.inl ⟨?_,?_⟩)
+    · rw [WP.valS_cons,WP.valS_nil,add_zero]
+      refine valS_lt_of_forall (val_isPrincipal (nf _ _)) (val_pos (nf _ _)) fun q hq => ?_
+      have hlt := WP.size_lt_of_mem (m := k) hq
+      have hq' := hp.of_mem hq
+      rcases (hp.lvl_le hq).eq_or_lt with e|e
+      · have H := ih q hlt hq' n (by omega)
+        rwa [e] at H
+      · exact val_lt_of_lvl_lt hq' (nf _ _) (by rw [lvl];exact e)
+    · intro s hs
+      obtain ⟨hs',he,hsize⟩ := starS_spec k a hp.nfs s hs
+      have hl : s.size < (WP.th k a).size := by simp;omega
+      have H := ih s hl hs' (n+1) (hl.le.trans hn)
+      rw [he] at H
+      exact H
+
+def chain (k : ℕ) : ℕ → Tm
+  | 0 => .node k []
+  | n+1 => .node k [chain (k+1) n]
+
+theorem cy (k n : ℕ) : (chain k n).y = k := by cases n <;> rfl
+
+theorem log_tower (k n : ℕ) : logOmega (tower (k+1) n) = [tower (k+1) n] := by
+  cases n with
+  | zero => simp [logOmega,tower,isEpsLevel,isEpsPlusN,addS]
+  | succ n =>
+    apply logOmega_of_eps
+    simp [isEpsLevel,tower,lvl]
+
+theorem tm (k n : ℕ) : trTm (chain k n) = tower k n := by
+  induction n generalizing k with
+  | zero => exact trTm_leaf _
+  | succ n ih =>
+    rw [chain,trTm_eps (by simp) (by simp [cy]),List.map_singleton,ih,tower]
+    simp [epsImg,log_tower,splitLevel,lvl,runStart,expLvl,omegaExp,TR.addAll,addS,minusOnePlus,TR.one]
+
+theorem cols (k n : ℕ) : shUp k (mat [chain k n]) = _root_.PSS.diagSeq k (k+n) := by
+  induction n generalizing k with
+  | zero => simp [chain,mat_single,shUp,_root_.PSS.diagSeq,List.range'_succ]
+  | succ n ih =>
+    have e (x : PS) : shUp k (shUp 1 x) = shUp (k+1) x := by
+      simp [shUp,List.map_map,Function.comp_def]; intros;omega
+    rw [chain,mat_single',Tm.cols_eq]
+    change (0+k,k) :: shUp k (shUp 1 (mat [chain (k+1) n])) = _
+    rw [e,ih,Nat.zero_add]
+    simp [_root_.PSS.diagSeq,show k+1+n-k = n+1 by omega,show k+(n+1)+1-k=n+1+1 by omega,List.range'_succ]
+
+
+theorem diagonal (n : ℕ) : mat [chain 0 n] = _root_.PSS.diagSeq 0 n := by
+  simpa [shUp] using cols 0 n
+
+theorem tower_lt (n : ℕ) : (tower 0 n).val < psiOmegaOmega.val := by
+  have h : CTPS (mat [chain 0 n]) := by rw [diagonal];exact Bijectivity.ctps_diagSeq _
+  have he := tr [chain 0 n] (Or.inr h)
+  rw [valS_trNode,List.map_singleton,List.sum_singleton,tm] at he
+  rw [he]
+  exact pairOrdL_lt_bound h
+
+theorem val_le_valS {q : WP} {a : List WP} (hq : q ∈ a) : q.val ≤ WP.valS a := by
+  induction a with
+  | nil => simp at hq
+  | cons v a ih =>
+    rw [WP.valS_cons]
+    rcases List.mem_cons.mp hq with rfl|h
+    · exact le_self_add
+    · exact (ih h).trans le_add_self
+
+
+theorem bound_le : T1bound ≤ psiOmegaOmega.val := by
+  refine csSup_le ⟨0,[],NFS.nil,by rw [WP.valS_nil];exact Om_pos _,WP.valS_nil⟩ ?_
+  rintro _ ⟨a,ha,h1,rfl⟩
+  have hl (q : WP) (hq : q ∈ a) : q.lvl = 0 := by
+    by_contra! hc
+    have hc' := (Om_strictMono.monotone (show 1 ≤ q.lvl by omega)).trans (val_level (ha.1 q hq)).1
+    exact h1.not_ge (hc'.trans (val_le_valS hq))
+  have hn := nf 0 (WP.sizeS a)
+  refine (valS_lt_of_forall (val_isPrincipal hn) (val_pos hn) ?_).le.trans (tower_lt _).le
+  intro q hq
+  have H := bound q (ha.1 q hq) _ (WP.size_le_sizeS hq)
+  rwa [hl q hq] at H
+
+
+theorem in_core {M : List Tm} (hM : StdOrd M) (hne : M ≠ []) :
+    0 ∈ CoreR1 ∧ ordOf M ∈ CoreR1 := by
+  have hfo := (finite_V_of_ne hM hne).image ordOf
+  let X := hfo.toFinset
+  have hx : (X : Set Ordinal.{0}) = ordOf '' {x | InV M x} := hfo.coe_toFinset
+  have hc : ClosedSet (X : Set Ordinal.{0}) := hx ▸ closed_ordV hM
+  have hm : Isominimal X := by
+    refine ⟨hc,fun Y ⟨g,hg⟩ hpw => ?_⟩
+    have he := PwLe.antisymm hpw ⟨g,hg.1,hg.2.1,ordV_least hM hx hg⟩
+    exact_mod_cast he
+  refine ⟨⟨X,hm,hc.1⟩,⟨X,hm,?_⟩⟩
+  change ordOf M ∈ (X : Set Ordinal.{0})
+  rw [hx]
+  exact ⟨M,InV.self,rfl⟩
+
+theorem lower : Set.Iio psiOmegaOmega.val ⊆ CoreR1 := by
+  intro β hβ
+  rcases eq_or_ne β 0 with rfl|he
+  · exact (in_core (stdOrd_single std_leaf) (by simp)).1
+  have hr : β ∈ Set.Ico 1 (Googology.Notation.ExBuchholz.Ord.psi
+      (Googology.Notation.ExBuchholz.Ord.Omega ω) 0) :=
+    ⟨Order.one_le_iff_ne_zero.mpr he,by rw [← val_psiOmegaOmega];exact hβ⟩
+  rw [← cor72b] at hr
+  obtain ⟨⟨M,hM⟩,rfl⟩ := hr
+  obtain ⟨hS, hSm⟩ := nodeOf_spec hM
+  have hn : nodeOf M ≠ [] := by
+    intro h; rw [h] at hSm; exact ctps_ne_nil hM hSm.symm
+  simp only
+  rw [mainTheorem hS hn]
+  exact (in_core hS hn).2
+
+open Googology.Trans.PoR.InaccPsi in
+theorem upper :
+    CoreR1 ⊆ Set.Iio T1bound := by
+  rintro x ⟨B,hB,hx⟩
+  let b := max T1bound (succ (B.sup id))
+  have hu (y) (hy : y ∈ B) : y < b :=
+    (lt_succ_of_le (Finset.le_sup (f := id) hy)).trans_le (le_max_right _ _)
+  obtain ⟨f,hf,hfix,hm,ha,hr⟩ :=
+    ((R2.le1R_iff _ _).mp (le1_T1bound (show T1bound ≤ b from le_max_left _ _))).2 B hu
+  let A := B.image f
+  have hb : Set.BijOn f ↑B ↑A := by
+    unfold A
+    rw [Finset.coe_image]
+    exact ⟨Set.mapsTo_image _ _,hm.injOn,fun _ h => h⟩
+  have hg : IsoVia ↑B ↑A f := ⟨hb,hm,ha,hr⟩
+  have hp : PwLe ↑A ↑B := by
+    let g := Function.invFunOn f (B : Set Ordinal.{0})
+    have hi : Set.InvOn g f ↑B ↑A := hb.invOn_invFunOn
+    have hg' := hb.symm hi.symm
+    refine ⟨g,hg',fun u h v k hlt => ?_,fun u h => ?_⟩
+    · exact (hm.lt_iff_lt (hg'.mapsTo h) (hg'.mapsTo k)).mp (by
+        rw [hi.2 h,hi.2 k];exact hlt)
+    · obtain ⟨v,hv,rfl⟩ := hb.surjOn h
+      rw [hi.1 hv]
+      rcases lt_or_ge v T1bound with e|e
+      · exact (hfix v hv e).le
+      · exact (hf v hv).le.trans e
+  have he := hB.2 A ⟨f,hg⟩ hp
+  obtain ⟨y,hy,rfl⟩ := hb.surjOn (show x ∈ (A : Set Ordinal.{0}) by rw [he];exact hx)
+  exact hf y hy
+
+end Towers
+
+theorem T1bound_eq_psi : T1bound = psiOmegaOmega.val := by
+  exact le_antisymm Towers.bound_le (le_of_not_gt fun h =>
+    (lt_irrefl T1bound) (Towers.upper (Towers.lower (show T1bound ∈ Set.Iio _ from h))))
+
+/-- The core equality for the library's own definitions, with no identification
+of external ordinal notations as an additional hypothesis. -/
+theorem core_eq_psi : CoreR1 = Set.Iio (Googology.Notation.ExBuchholz.Ord.psi
+    (Googology.Notation.ExBuchholz.Ord.Omega ω) 0) := by
+  rw [← val_psiOmegaOmega]
+  exact Set.Subset.antisymm (T1bound_eq_psi ▸ Towers.upper) Towers.lower
+
+/-- **Cor 7.2 (b)**: the image of `ι ∘ Φ` is the nonzero part of the core. -/
 theorem cor72b_core : Set.range (fun M : {M : PS // CTPS M} =>
     iotaPat (phiPat (nodeOf M.1)) (nodeOf M.1)) = CoreR1 \ {0} := by
   rw [cor72b, core_eq_psi]

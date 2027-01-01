@@ -1,3 +1,4 @@
+import Googology.Trans.BMS.PoR.PSS.TR.Segment
 import Googology.Trans.BMS.PoR.PSS.TR.Blocks
 
 /-!

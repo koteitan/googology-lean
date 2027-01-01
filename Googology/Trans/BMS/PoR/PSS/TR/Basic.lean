@@ -22,57 +22,6 @@ namespace Googology.Trans.PSS.TR
 
 open Ordinal Cardinal Order
 
-/-! ## `Ω` -/
-
-theorem Om_zero : Om 0 = 1 := rfl
-
-theorem Om_succ (m : ℕ) : Om (m + 1) = (ℵ_ ((m + 1 : ℕ) : Ordinal.{0})).ord := rfl
-
-theorem aleph0_le_Om_card (m : ℕ) : ℵ₀ ≤ ℵ_ ((m + 1 : ℕ) : Ordinal.{0}) := aleph0_le_aleph _
-
-theorem omega0_lt_Om_succ (m : ℕ) : ω < Om (m + 1) := by
-  rw [Om_succ, omega0_lt_ord, aleph0_lt_aleph]
-  exact_mod_cast Nat.succ_pos m
-
-theorem one_lt_Om_succ (m : ℕ) : 1 < Om (m + 1) :=
-  lt_trans one_lt_omega0 (omega0_lt_Om_succ m)
-
-theorem Om_lt_Om_succ (m : ℕ) : Om m < Om (m + 1) := by
-  cases m with
-  | zero => exact one_lt_Om_succ 0
-  | succ m =>
-    rw [Om_succ, Om_succ, ord_lt_ord, aleph_lt_aleph]
-    exact_mod_cast Nat.lt_succ_self (m + 1)
-
-theorem Om_strictMono : StrictMono Om := strictMono_nat_of_lt_succ Om_lt_Om_succ
-
-theorem Om_pos (m : ℕ) : 0 < Om m := by
-  cases m with
-  | zero => exact zero_lt_one
-  | succ m => exact lt_trans zero_lt_one (one_lt_Om_succ m)
-
-theorem one_le_Om (m : ℕ) : 1 ≤ Om m := by
-  cases m with
-  | zero => exact le_rfl
-  | succ m => exact (one_lt_Om_succ m).le
-
-theorem Om_isPrincipal (m : ℕ) : IsPrincipal (· + ·) (Om m) := by
-  cases m with
-  | zero => exact isPrincipal_add_one
-  | succ m => exact isPrincipal_add_ord (aleph0_le_Om_card m)
-
-theorem opow_lt_Om_succ {m : ℕ} {x : Ordinal.{0}} (hx : x < Om (m + 1)) : ω ^ x < Om (m + 1) :=
-  isPrincipal_opow_ord (aleph0_le_Om_card m) (omega0_lt_Om_succ m) hx
-
-theorem isSuccLimit_Om_succ (m : ℕ) : IsSuccLimit (Om (m + 1)) :=
-  isSuccLimit_ord (aleph0_le_Om_card m)
-
-/-- `Ω_m` is an epsilon number for `m ≥ 1`. -/
-theorem opow_Om_succ (m : ℕ) : ω ^ Om (m + 1) = Om (m + 1) := by
-  refine le_antisymm ?_ (right_le_opow _ one_lt_omega0)
-  rw [opow_le_of_isSuccLimit omega0_ne_zero (isSuccLimit_Om_succ m)]
-  exact fun b hb => (opow_lt_Om_succ hb).le
-
 /-! ## Levels and values -/
 
 theorem NFP.of_mem {m : ℕ} {a : List WP} (h : NFP (.th m a)) {q : WP} (hq : q ∈ a) : NFP q := by

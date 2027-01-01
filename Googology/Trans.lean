@@ -98,7 +98,8 @@ import Googology.Trans.DBMS.BMS.ThreeRowUpperNCLast
 import Googology.Trans.DBMS.BMS.ThreeRowUpperRPShape
 import Googology.Trans.DBMS.BMS.ThreeRowUpperRPInner
 import Googology.Trans.DBMS.BMS.ThreeRowUpperRPPush
-import Googology.Trans.DBMS.BMS.ThreeRowUpperPushBMS
+import Googology.Trans.DBMS.BMS.ThreeRowUpperShort
+import Googology.Trans.DBMS.BMS.ThreeRowDiagonal
 import Googology.Trans.DBMS.BMS.BlocksStd
 import Googology.Trans.DBMS.BMS.BlocksSuff
 import Googology.Trans.DBMS.BMS.BlocksLex

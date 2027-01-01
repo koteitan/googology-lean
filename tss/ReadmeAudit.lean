@@ -13,6 +13,14 @@ def readmeAudit : List AuditLine :=
     labelJa := s!"`{sro}` 未満の 3 行の BMS" }
   Goals.audit ++ row.lines (toString ``Googology.TSS.ordinalGoals)
 
+set_option maxRecDepth 4096 in
+/-- Every entry of the three tables carries a proof of the proposition
+or a proof of its negation. This checks the records before rendering. -/
+theorem all_resolved : ∀ line ∈ readmeAudit, line.status ≠ .todo := by
+  have h : readmeAudit.all (fun l => l.status != .todo) = true := by decide
+  intro line hline
+  simpa using (List.all_eq_true.mp h line hline)
+
 #eval do
   IO.println "Googology.TSS.readmeAudit"
   AuditLine.printAll readmeAudit

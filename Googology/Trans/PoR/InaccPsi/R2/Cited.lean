@@ -1,4 +1,4 @@
-import Mathlib
+import Googology.Trans.PoR.InaccPsi.R2.ShortInterval
 
 /-!
 # The cited facts, as axioms (the only axioms of `Googology.Trans.PoR.InaccPsi.R2`)
@@ -11,8 +11,8 @@ Wilken's notation systems `Tᵗ` with the base change `π_{σ,τ}`; they are wha
 * [W07a] G. Wilken, "Ordinal arithmetic based on Skolem hulling", APAL 145 (2007) 130–161;
 * [W07b] G. Wilken, "Σ₁-elementarity and Skolem hull operators", APAL 145 (2007) 162–175.
 
-[W07b] Lemma 2.1 and Theorem 2.2 are proved in Wilken, AML 45 (2006), which is not used; here
-they are cited from their statement in [W07b] §2.
+The R₁⁺ relation and the proofs of [W07b] Lemma 2.1 and Theorem 2.2
+are in FiniteR1 and ShortInterval.
 
 Conventions.  `Ω₁` is `ω₁` (`Ordinal.omega 1`): [W07a] §3 takes for `Ω₁` "an uncountable regular
 cardinal number greater than `τ`"; every base `τ` below is countable (`τ < Ω₁`), so `ω₁` is a
@@ -21,11 +21,9 @@ legitimate choice.  `Tset τ` is the set of ordinals denoted in `Tᵗ` ([W07a] C
 constants without a definition (the term systems are not formalized); the axioms state the
 cited facts about them, always under `σ, τ ∈ E`, `σ < τ < Ω₁`.
 
-The axioms (28 = 7 constants + 21 facts):
-* constants: `le1R` (`≤₁` of `R₁⁺`), `Tset` (`Tᵗ`), `Par` (`Parᵗ`), `pi` (`π_{σ,τ}`), `ht` (`htᵗ`),
+The axioms here (23 = 6 constants + 17 facts):
+* constants: `Tset` (`Tᵗ`), `Par` (`Parᵗ`), `pi` (`π_{σ,τ}`), `ht` (`htᵗ`),
   `Dl` (`ϑᵗ(Δₙ)`), `Dp` (`ϑᵗ(Δₙ + 1)`);
-* `R₁⁺`: `le1R_trans`, `le1R_le`, `le1R_of_le` ([W07b] Lemma 2.1, §1), `le1R_two_iff` ([W07b]
-  remark after Thm 2.2);
 * base change: `TB_inter_lt`, `pi_lt`, `pi_base`, `om1_opow_TB_all` (moved here from `R2.CitedSi`; the former axiom
   `luOm1_opow_TB` is its case `b < σ` and `pi_Om1` its case `b = 0`, both theorems), `pi_bijOn`, `pi_add`, `pi_ht_Par`
   ([W07a] Def 5.1, Lemma 5.3, Cor 5.4), `lh_pi` ([W07b] Lemma 4.4, Thm 5.3, Cor 5.7),
@@ -42,10 +40,6 @@ open Ordinal
 
 /-! ## `R₁⁺` -/
 
-/-- **Carlson's `≤₁` of `R₁⁺`** ([W07b] §1): `α ≤₁ β` iff
-`(α; 0, +, ≤₁) ≼_{Σ₁} (β; 0, +, ≤₁)`, by recursion on `β`.  A constant without definition. -/
-axiom le1R : Ordinal.{0} → Ordinal.{0} → Prop
-
 /-- `r = lh(α)` in `R₁⁺` ([W07b] Def 3.1): `r = max{β | α ≤₁ β}`. -/
 def IsLh1 (a r : Ordinal.{0}) : Prop := le1R a r ∧ ∀ g, le1R a g → g ≤ r
 
@@ -53,24 +47,8 @@ def IsLh1 (a r : Ordinal.{0}) : Prop := le1R a r ∧ ∀ g, le1R a g → g ≤ r
 `β ≥ α`"). -/
 def LtInf1 (a : Ordinal.{0}) : Prop := ∀ g, a ≤ g → le1R a g
 
-/-- `α ∈ E`: an epsilon number. -/
-def InE (a : Ordinal.{0}) : Prop := ω ^ a = a
-
 /-- `Ω₁ = ω₁`. -/
 noncomputable def Om1 : Ordinal.{0} := Ordinal.omega 1
-
-/-- **[W07b] Lemma 2.1**: "`≤₁` is a partial ordering on the ordinals" (transitive). -/
-axiom le1R_trans {a b c : Ordinal.{0}} : le1R a b → le1R b c → le1R a c
-
-/-- **[W07b] §1**: `α ≤₁ β` says that `(α; …)` is a substructure of `(β; …)`, so `α ≤ β`. -/
-axiom le1R_le {a b : Ordinal.{0}} : le1R a b → a ≤ b
-
-/-- **[W07b] Lemma 2.1 (b)**: "If `α ≤ β ≤ γ` and `α ≤₁ γ` then `α ≤₁ β`." -/
-axiom le1R_of_le {a b c : Ordinal.{0}} (h1 : a ≤ b) (h2 : b ≤ c) (h : le1R a c) : le1R a b
-
-/-- **[W07b] §2, after Theorem 2.2**: "For `ξ = α` the theorem yields `α ≤₁ α·2` if and only if
-`α ∈ E`" (Theorem 2.2 is stated for `ξ ∈ (0, α]`, so `α > 0`). -/
-axiom le1R_two_iff {a : Ordinal.{0}} (h : 0 < a) : le1R a (a * 2) ↔ InE a
 
 /-! ## Wilken's notation systems and base change -/
 

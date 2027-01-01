@@ -1,3 +1,4 @@
+import Googology.Trans.PoR.InaccPsi.R2.Cited
 import Googology.Trans.BMS.PoR.PSS.Main.Cited2
 
 /-!
@@ -29,6 +30,9 @@ function on the ordinals `< T¹ ∩ Ω_1`: by [W07b] Cor 5.10 (p.174),
 `T^γ ∩ Ω_1 = min{β > γ | β <₁ ∞} = T¹ ∩ Ω_1` for every `γ ∈ E ∩ (1, T¹ ∩ Ω_1)`, so every
 ordinal below `T1bound` is in `T^γ`, and `π^{-1}_{γ,α}` maps it into `T^α[γ] ∩ Ω_1`.
 
+We take the inverse of the forward map in `R2.Cited`. Only the compatibility
+with the enumeration of components is assumed separately for the inverse.
+
 ## `ht_σ`
 
 [W07a] Def 3.26 and Lemma 3.27 (p.141): for `α < T^τ ∩ Ω_1`,
@@ -44,33 +48,70 @@ open TR Ordinal
 
 /-! ## `π^{-1}_{γ,α}` -/
 
-/-- **`π^{-1}_{γ,α}`** ([W07a] Def 5.1, Cor 5.4): the inverse of the base transformation
-`π_{γ,α} : T^α[γ] → T^γ`, as a function on ordinals (`piInv γ α x`).  A constant without a
-definition; the axioms below state the cited facts about it, for epsilon numbers
-`1 < γ < α < T¹ ∩ Ω_1` and arguments `x < T¹ ∩ Ω_1 = T^γ ∩ Ω_1` ([W07b] Cor 5.10). -/
-axiom piInv : Ordinal.{0} → Ordinal.{0} → Ordinal.{0} → Ordinal.{0}
+open Googology.Trans.PoR.InaccPsi
+
+theorem T1bound_le_Om1 : T1bound ≤ R2.Om1 := by
+  have e : Om 1 = R2.Om1 := by simp [Om, R2.Om1, Cardinal.ord_aleph]
+  rw [← e]
+  exact csSup_le ⟨0, [], NFS.nil, Om_pos 1, rfl⟩ (fun _ ⟨_, _, h, e⟩ => e ▸ h.le)
+
+private theorem pi_bases {γ α : Ordinal.{0}} (hγ : InE γ) (hα : InE α)
+    (hγα : γ < α) (hαT : α < T1bound) : R2.Bases γ α :=
+  ⟨hγ, hα, hγα, hαT.trans_le T1bound_le_Om1⟩
+
+/-- Inverse base change on the image of the restricted term system. -/
+noncomputable def piInv (γ α : Ordinal.{0}) := Function.invFunOn (R2.pi γ α) (R2.TB α γ)
+
+theorem piInv_left {γ α x : Ordinal.{0}} (h : R2.Bases γ α) (hx : x ∈ R2.TB α γ) :
+    piInv γ α (R2.pi γ α x) = x :=
+  (R2.pi_bijOn h).1.invOn_invFunOn.1 hx
+
+theorem piInv_spec {γ α x : Ordinal.{0}} (h : R2.Bases γ α) (h1 : 1 < γ)
+    (hx : x < T1bound) : piInv γ α x ∈ R2.TB α γ ∧ R2.pi γ α (piInv γ α x) = x := by
+  obtain ⟨m, hγm, hm, _, hmem⟩ := R2.T_inter_Om1 h.1 (h.2.2.1.trans h.2.2.2)
+  have hmT : T1bound ≤ m := by
+    by_contra! hmt
+    obtain ⟨b, hb, hn⟩ := not_lt1_infty (h1.trans hγm) hmt
+    exact hn (hm _ hb)
+  obtain ⟨z, hz, rfl⟩ := (R2.pi_bijOn h).1.surjOn
+    ((hmem _ (hx.trans_le T1bound_le_Om1)).mpr (hx.trans_le hmT))
+  rw [piInv_left h hz]
+  exact ⟨hz, rfl⟩
 
 /-- **[W07a] Lemma 5.3 (b), Cor 5.4**: "`π_{σ,τ}` preserves `<`" and "`π_{σ,τ}` is a
 `(<, +)`-isomorphism of `T^τ[σ]` and `T^σ`"; so its inverse preserves `<` on `T^γ ∩ Ω_1`. -/
-axiom piInv_strictMono {γ α x y : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
+theorem piInv_strictMono {γ α x y : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
     (hγα : γ < α) (hαT : α < T1bound) (hxy : x < y) (hy : y < T1bound) :
-    piInv γ α x < piInv γ α y
+    piInv γ α x < piInv γ α y := by
+  have h := pi_bases hγ hα hγα hαT
+  obtain ⟨ha, ea⟩ := piInv_spec h h1 (hxy.trans hy)
+  obtain ⟨hb, eb⟩ := piInv_spec h h1 hy
+  exact ((R2.pi_bijOn h).2.lt_iff_lt ha hb).mp (by rw [ea, eb]; exact hxy)
 
 /-- **[W07a] Lemma 5.3 (c), Cor 5.4**: "`π_{σ,τ}` preserves ordinal addition" (for
 `β, γ ∈ T^τ[σ]`, `π(β + γ) = π(β) + π(γ)`, proof of 5.3 (c)); so its inverse does. -/
-axiom piInv_add {γ α x y : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
+theorem piInv_add {γ α x y : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
     (hγα : γ < α) (hαT : α < T1bound) (hxy : x + y < T1bound) :
-    piInv γ α (x + y) = piInv γ α x + piInv γ α y
+    piInv γ α (x + y) = piInv γ α x + piInv γ α y := by
+  have h := pi_bases hγ hα hγα hαT
+  obtain ⟨ha, ea⟩ := piInv_spec h h1 ((show x ≤ x + y from le_self_add).trans_lt hxy)
+  obtain ⟨hb, eb⟩ := piInv_spec h h1 ((show y ≤ x + y from le_add_self).trans_lt hxy)
+  obtain ⟨hc, ec⟩ := R2.pi_add h ha hb
+  exact (congrArg (piInv γ α) (ec.trans (congrArg₂ (· + ·) ea eb))).symm.trans (piInv_left h hc)
 
 /-- **[W07a] Def 5.1**, first clause: "`π_{σ,τ}(ξ) := ξ` if `ξ < σ`". -/
-axiom piInv_fix {γ α x : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
-    (hγα : γ < α) (hαT : α < T1bound) (hx : x < γ) : piInv γ α x = x
+theorem piInv_fix {γ α x : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (_h1 : 1 < γ)
+    (hγα : γ < α) (hαT : α < T1bound) (hx : x < γ) : piInv γ α x = x := by
+  have h := pi_bases hγ hα hγα hαT
+  simpa only [R2.pi_lt h hx] using piInv_left h ((R2.TB_inter_lt h (hx.trans hγα)).mpr hx)
 
 /-- **[W07a] Def 5.1**, last clause, with `ϑ^τ(0) = τ` ([W07a] proof of Lemma 3.27 / Convention 3.25,
 `Ω_0 = τ`): `π_{σ,τ}(τ) = π_{σ,τ}(ϑ^τ(0)) = ϑ^σ(π_{σ,τ}(0)) = ϑ^σ(0) = σ`, so
 `π^{-1}_{γ,α}(γ) = α`. -/
-axiom piInv_base {γ α : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
-    (hγα : γ < α) (hαT : α < T1bound) : piInv γ α γ = α
+theorem piInv_base {γ α : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (_h1 : 1 < γ)
+    (hγα : γ < α) (hαT : α < T1bound) : piInv γ α γ = α := by
+  have h := pi_bases hγ hα hγα hαT
+  simpa only [(R2.pi_base h).2] using piInv_left h (R2.pi_base h).1
 
 /-- **[W07b] Cor 5.7 (p.173) with Lemma 4.4 (p.166) and Theorem 5.3**: "Let `σ, τ ∈ E` and
 `σ < τ`.  Then the restriction of `π_{σ,τ}` to the set `T^τ[σ] ∩ (τ, Ω_1)` preserves `<₁`,
@@ -78,9 +119,20 @@ and for every `α ∈ T^τ[σ] ∩ (τ, Ω_1)` we have `lh(π_{σ,τ}(α)) = π_
 "`lh^τ(α) ∈ T^τ[σ]`", and `lh = lh^τ` there (Thm 5.3).  Inverse form: for
 `x ∈ (γ, T¹ ∩ Ω_1)` put `β := π^{-1}_{γ,α}(x) ∈ T^α[γ] ∩ (α, Ω_1)`; then
 `lh(x) = π(lh β)`, i.e. `lh(π^{-1} x) = π^{-1}(lh x)`. -/
-axiom piInv_lh {γ α x δ : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
+theorem piInv_lh {γ α x δ : Ordinal.{0}} (hγ : InE γ) (hα : InE α) (h1 : 1 < γ)
     (hγα : γ < α) (hαT : α < T1bound) (hγx : γ < x) (hx : x < T1bound) (hδ : IsLh x δ) :
-    IsLh (piInv γ α x) (piInv γ α δ)
+    IsLh (piInv γ α x) (piInv γ α δ) := by
+  have h := pi_bases hγ hα hγα hαT
+  obtain ⟨ha, ea⟩ := piInv_spec h h1 hx
+  obtain ⟨hb, eb⟩ := R2.pi_base h
+  obtain ⟨hc, ec⟩ := R2.pi_Om1 h
+  have hs := (R2.pi_bijOn h).2
+  obtain ⟨l, hl, hm, hl'⟩ := R2.lh_pi h ha
+    ((hs.lt_iff_lt hb ha).mp (by rw [eb, ea]; exact hγx))
+    ((hs.lt_iff_lt ha hc).mp (by rw [ea, ec]; exact hx.trans_le T1bound_le_Om1))
+  rw [ea] at hl'
+  rw [hδ.unique hl', piInv_left h hm]
+  exact hl
 
 /-- **[W07b] Cor 5.7 (p.173)**: "for every `α ∈ T^τ[σ] ∩ (τ, Ω_1)` we have
 `π_{σ,τ}(κ^τ_α) = κ^σ_{π_{σ,τ}(α)}`".  Inverse form, for `μ ∈ (γ, T¹ ∩ Ω_1)`:
@@ -103,7 +155,10 @@ by [W07b] Theorem 5.3 ("We have `λ_α = λ^τ_α`"). -/
 axiom lemma571_eps {α γ : Ordinal.{0}} (hα : InE α) (hαT : α < T1bound) (hγ : InE γ)
     (hbar : barO α < γ) (hγα : γ < α) : piInv γ α (lam γ) < lam α
 
-/-! ## `ht_σ` -/
+/-! We take the inverse of the forward map in `R2.Cited`. Only the compatibility
+with the enumeration of components is assumed separately for the inverse.
+
+## `ht_σ` -/
 
 /-- `ϑ^σ_k(⋯(ϑ^σ_{k+n}(0))⋯)` in `T^σ` (`varthetaR`, [W07a] §3, Convention 3.25). -/
 noncomputable def towerR (σ : Ordinal.{0}) : ℕ → ℕ → Ordinal.{0}

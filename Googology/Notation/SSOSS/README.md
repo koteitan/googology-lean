@@ -46,6 +46,7 @@ States are lists of naturals. Positions are counted from 1.
 | `SequenceOrdinal.lean` | the value `o`: `0` and `1` on the lists of length below 2, and the ordinal of the tree otherwise |
 | `MainBelow002.lean` | the main theorems in the source's form: `Below002.closure`, `decreasing`, `cofinal`, `wf`, `rank_eq` |
 | `System.lean` | the system `ssossSys`, its standard forms `ssossStd`, and the theorems below |
+| `Order.lean` | Reachability, lexicographic order and the exact image |
 
 `System.lean` also checks six expansions of the source's handover with
 `#guard`. That is a check of the transcription, not a proof.
@@ -60,7 +61,6 @@ States are lists of naturals. Positions are counted from 1.
 | `ssoss_decreasing` | on a standard form, one step makes `o` strictly smaller |
 | `ssoss_cofinal` | for a standard `a` and `β < o(a)`, some standard `b` one step from `a` has `β ≤ o(b)` |
 | `ssoss_rank` | on the standard forms, `o` equals the rank of one step |
-
-Not proved: that `o` is injective on the standard forms, that its image is
-the ordinals below `ε₀`, and that it preserves the lexicographic order of
-sequences.
+| `ssoss_lt_iff` | Lexicographic order agrees with the order of values on standard forms |
+| `ssoss_injective` | Standard forms with equal values coincide |
+| `ssoss_range` | The image consists of all ordinals below $`\varepsilon_0`$ |

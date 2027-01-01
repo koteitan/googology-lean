@@ -1,17 +1,15 @@
 import Googology.Trans.PoR.InaccPsi.R2.Cited
-import Googology.Trans.PoR.InaccPsi.R2.Arith
+import Googology.Trans.PoR.InaccPsi.R2.R1Enumeration
 
 /-!
-# More cited facts on `R₁⁺`, as axioms (for INC1 and for `υ`)
+# More cited facts on `R₁⁺` (for INC1 and for `υ`)
 
 [W07a] G. Wilken, "Ordinal arithmetic based on Skolem hulling", APAL 145 (2007) 130–161.
 [W07b] G. Wilken, "Σ₁-elementarity and Skolem hull operators", APAL 145 (2007) 162–175.
 [G20] G. Wilken, "A glimpse of Σ₃-elementarity", in: Arai et al. (eds.), Advances in Mathematical
 Logic, Springer 2021 (Chapter 21).
 
-Same conventions as `R2.Cited` (`Ω₁ = ω₁`, `Tset τ = Tᵗ`, all bases countable).  [W07b] Lemma 2.1
-and Theorem 2.2 are proved in Wilken, AML 45 (2006), which is not used; here, as in `R2.Cited`,
-they are cited from their statement in [W07b] §2.
+Same conventions as `R2.Cited` (`Ω₁ = ω₁`, `Tset τ = Tᵗ`, all bases countable).  The R₁⁺ facts below are proved in FiniteR1, ShortInterval and R1Enumeration.
 
 * `le1R_refl`, `le1R_limit`: [W07b] Lemma 2.1 (partial order; part (a)).
 * `le1R_lim_P`: [W07b] §2, after Theorem 2.2 ("`α ≤₁ β` for some `β > α` iff `α ∈ Lim(P)`").
@@ -36,57 +34,23 @@ namespace Googology.Trans.PoR.InaccPsi.R2
 
 open Ordinal
 
-/-! ## `R₁⁺` -/
-
-/-- **[W07b] Lemma 2.1**: "`≤₁` is a partial ordering on the ordinals" (reflexive). -/
-axiom le1R_refl (a : Ordinal.{0}) : le1R a a
-
-/-- **[W07b] Lemma 2.1 (a)**: "Suppose `α ≤₁ β` for every `β ∈ [α, λ)` where `λ` is a limit ordinal
-greater than `α`.  Then `α <₁ λ`." -/
-axiom le1R_limit {a l : Ordinal.{0}} (hl : Order.IsSuccLimit l) (hal : a < l)
-    (h : ∀ b, a ≤ b → b < l → le1R a b) : le1R a l
-
-/-- **[W07b] §2, after Theorem 2.2**: "for any ordinal `α`, we have `α ≤₁ β` for some `β > α` if and
-only if `α ∈ Lim(P) = L`" (the direction `⇒`; `L` = the limits of additive principal numbers). -/
-axiom le1R_lim_P {a b : Ordinal.{0}} (h : le1R a b) (hab : a < b) :
-    0 < a ∧ ∀ c < a, ∃ p, c < p ∧ p < a ∧ Indec p
-
 /-! ## The `υ`-points -/
-
-/-- `τ_ξ` of [W07a] Def 9.1 (`τ₀ = T¹ ∩ Ω₁`, `τ_{ρ+1} = T^{τ_ρ} ∩ Ω₁`, `τ_λ = sup_{ρ<λ} τ_ρ`).  A
-constant without definition. -/
-axiom tauW : Ordinal.{0} → Ordinal.{0}
-
-/-- **[W07a] Def 9.1**: `ξ ↦ τ_ξ` is strictly increasing (`τ_{ρ+1} = T^{τ_ρ} ∩ Ω₁ > τ_ρ`, as
-`τ_ρ = ϑ^{τ_ρ}(0) ∈ T^{τ_ρ}`) and continuous (`τ_λ = sup_{ρ<λ} τ_ρ` for limits `λ`). -/
-axiom tauW_normal : Order.IsNormal tauW
-
-/-- **[W07b] Cor 5.10**: "for every ordinal `α`, `α <₁ ∞` iff `α = τ_ρ` for some `ρ ∈ On`". -/
-axiom ltInf1_iff_tauW (a : Ordinal.{0}) : LtInf1 a ↔ ∃ ρ, a = tauW ρ
 
 /-- **[W07b] Cor 5.10** for `τ = 1`: `T¹ ∩ Ω₁ = min{α > 1 | α <₁ ∞}`. -/
 axiom T_inter_Om1_one :
     ∃ m, 1 < m ∧ LtInf1 m ∧ (∀ a, 1 < a → LtInf1 a → m ≤ a) ∧
       ∀ a, a < Om1 → (a ∈ Tset 1 ↔ a < m)
 
-/-- **[W07a] Theorem 3.23** for `τ = 1` ("`T_m ∩ Ω_{m+1} = θ_m = sup_{n≥m} ϑ_m(⋯(ϑ_n(0))⋯)`", `m = 0`),
-with **Lemma 3.30** (the values of `ϑ₀` lie in `[Ω₀, Ω₁)`): `T¹ ∩ Ω₁` is bounded by a sequence of
-countable ordinals `f n = ϑ₀(⋯ϑₙ(0)⋯)`. -/
-axiom T_one_bound :
-    ∃ f : ℕ → Ordinal.{0}, (∀ n, f n < Om1) ∧ ∀ a, a < Om1 → a ∈ Tset 1 → ∃ n, a < f n
-
-/-! ## Copies (the finite-set criterion) -/
-
-/-- **[G20] Prop 21.6** (`⇒`), for `R₁⁺` ([W07b] §1: `α ≤₁ β` iff `(α; 0, +, ≤, ≤₁) ≼_{Σ₁}
-(β; 0, +, ≤, ≤₁)`, `+` as a graph): if `α ≤₁ β`, `X ⊆ α` and `Y ⊆ [α, β)` are finite, there is a
-finite `Ỹ ⊆ α` and an isomorphism of `X ∪ Y` onto `X ∪ Ỹ` (for `≤`, the graph of `+` and `≤₁`) that
-fixes `X`. -/
-axiom le1R_copy {a b : Ordinal.{0}} (h : le1R a b) (X Y : Finset Ordinal.{0})
-    (hX : ∀ x ∈ X, x < a) (hY : ∀ y ∈ Y, a ≤ y ∧ y < b) :
-    ∃ Yt : Finset Ordinal.{0}, (∀ y ∈ Yt, y < a) ∧ ∃ φ : Ordinal.{0} → Ordinal.{0},
-      Set.BijOn φ ↑(X ∪ Y) ↑(X ∪ Yt) ∧ (∀ x ∈ X, φ x = x) ∧ StrictMonoOn φ ↑(X ∪ Y) ∧
-      (∀ x ∈ X ∪ Y, ∀ y ∈ X ∪ Y, ∀ z ∈ X ∪ Y, (x + y = z ↔ φ x + φ y = φ z)) ∧
-      (∀ x ∈ X ∪ Y, ∀ y ∈ X ∪ Y, (le1R x y ↔ le1R (φ x) (φ y)))
+/-- Countable bound for the base 1 system. The least point above 1 is at
+most the least point above ε₀, so the bounds for the latter suffice. -/
+theorem T_one_bound :
+    ∃ f : ℕ → Ordinal.{0}, (∀ n, f n < Om1) ∧ ∀ a, a < Om1 → a ∈ Tset 1 → ∃ n, a < f n := by
+  have he : InE (ε₀ : Ordinal.{0}) := omega0_opow_epsilon 0
+  obtain ⟨m,_,_,hmin,hT⟩ := T_inter_Om1_one
+  obtain ⟨b,hb,hb',_,hT'⟩ := T_inter_Om1 he Reflection.eps_countable
+  have hmb := hmin b ((one_lt_omega0.trans (omega0_lt_epsilon 0)).trans hb) hb'
+  refine ⟨Dl ε₀, fun n => (Dl_spec he Reflection.eps_countable n).2.1, fun a ha h => ?_⟩
+  exact (ht_spec he Reflection.eps_countable ((hT' _ ha).mpr (((hT _ ha).mp h).trans_le hmb)) ha).1
 
 /-! ## Localization and the obstruction of [W07b] §5 -/
 

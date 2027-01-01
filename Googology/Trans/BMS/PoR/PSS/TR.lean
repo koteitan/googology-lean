@@ -16,8 +16,9 @@ Wilken's `T¹` is exact: the value of `𝒯(M)` is the ordinal `o(M)` of `M`.
 * `TR/Defs.lean`: **the translation** `trTm` (`𝒯_{y(s)}(s)`) and `trNode`
   (the sum over the roots), with checks against `tr.py` by `decide`, e.g.
   `(0,0)(1,1)(2,2) ↦ ϑ_0(ϑ_1(Ω_2))`.
-* `TR/Cited.lean`: **the cited facts on Wilken's `ϑ` as axioms** — (L), (C),
-  (E), (Exp), (Seg), (Min) of `proof/TR.md` §1.  They are the only axioms.
+* `TR/Cited.lean`: **the hypotheses on Wilken's `ϑ` and their consequences** — (L), (C),
+  (E), (Exp), (Min) of `proof/TR.md` §1. Four of these laws follow from the others.
+* `TR/Segment.lean`: (Seg) follows by applying (Min) at level zero at the first gap.
 * `TR/Basic.lean`, `TR/Ops.lean`: the syntactic comparison is the comparison
   of values (`cmpP_eq`), terms of `T¹` with equal values are equal
   (`eq_of_val_eq`), `addS`/`addAll` are the ordinal sum, `ω^x` and `log_ω`
@@ -42,9 +43,8 @@ Wilken's `T¹` is exact: the value of `𝒯(M)` is the ordinal `o(M)` of `M`.
   sequence on both sides (Theorem Cof, and COMB Lemma 5 (b) `ordOf_eq_iSup`).
 
 `#print axioms tr`: `propext`, `Classical.choice`, `Quot.sound`, and the cited
-facts `vartheta`, `val_level`, `val_isPrincipal`, `vartheta_zero`,
-`vartheta_inj`, `star_lt_val`, `val_lt_val_iff`, `eps_iff`, `val_exp`,
-`val_exp_eps`, `seg` of `TR/Cited.lean`.
+facts `vartheta`, `val_level`, `val_lt_val_iff`, `eps_iff`, `val_exp`,
+`val_exp_eps`, `vartheta_min` of `TR/Cited.lean`.
 -/
 
 namespace Googology.Trans.PSS.TR

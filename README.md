@@ -16,6 +16,8 @@ Links to the formal proofs by koteitan and Phyrion are in [portal/](portal/READM
 
 Every notation gets the same goals. They are defined exactly in chapter 1 of [spec.md](spec.md).
 
+The [audit of the three tables](tss/ReadmeAudit.lean) covers 149 entries. There are 138 proofs and 11 refutations, all of the latter concerning translations between notations. Blank cells are outside this count.
+
 | notation | expansion defined | well-foundedness | well-foundedness (non-standard) |
 |---|:-:|:-:|:-:|
 | BMS | ✅ | ✅ | ✅ |
@@ -46,24 +48,33 @@ A map sending each state to the ordinal it names.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | BMS with at most 2 rows | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 3-row BMS below `(0,0,0)(1,1,1)(2,1,1)(3,1,0)(2,0,0)` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| BMS with 3 or more rows at or above `(0,0,0)(1,1,1)(2,1,1)(3,1,0)(2,0,0)` |  |  |  |  |  |  |  |
+| BMS with 3 rows or more | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | one-row DBMS | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | DBMS with 2 rows | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DBMS with 3 rows or more |  |  |  |  |  |  |  |
-| Y sequence |  |  |  |  |  |  |  |
-| ω-Y |  |  |  |  |  |  |  |
+| DBMS with 3 rows or more | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Y sequence | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| ω-Y | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | extended Buchholz's ψ | ✅ | ✅ | ✅(*1) | ✅ | ✅ | ✅ | ✅ |
-| SSOSS (below (0,0,2)) | ✅ |  |  | ✅ | ✅ | ✅ |  |
+| SSOSS (below (0,0,2)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 The boundary matrix in the table is SRO. All seven properties hold for [standard trio sequences (TSS)](tss/README.md) below SRO.
 The value of a matrix `M` is `val (toPsi M)`, its expansion rank. Lexicographic order agrees with the order of values,
-and the image consists of all ordinals below `ψ₀(Λ)`. Expansion also terminates from SRO itself. The ordinal translation for BMS at or above SRO remains open.
+and the image consists of all ordinals below `ψ₀(Λ)`. Expansion also terminates from SRO itself. The [arbitrary-height proof](Googology/Trans/DBMS/BMS/MatrixOrders.lean) covers all standard BMS and DBMS matrices, including BMS at and above SRO. In both systems the lexicographic order of column lists agrees with the order of expansion ranks.
+
+- For $`r`$-row BMS, append a zero row and take the order type of the standard matrices preceding the result. The image consists of all ordinals below the position of the two-column generator of height $`r+1`$, whose first column is zero and whose second column consists of ones.
+- In DBMS each block starts with a zero column. Remove it and subtract one from the first entry of every remaining column to obtain the content. Let $`C_r`$ be the lexicographic order type of possible contents. If the contents occupy positions $`a_0,\ldots,a_{k-1}`$, the value is $`\omega^{a_0}+\cdots+\omega^{a_{k-1}}`$, with empty sum zero. The image consists of all ordinals below $`\omega^{C_r}`$.
+
+These evaluations use order types. The three-row BMS and DBMS bounds agree. Computing ψ terms at and above SRO remains a separate problem.
+
+For the [Y sequence](Googology/Goals/SequenceOrders.lean), the value is the order type of the standard sequences lexicographically below the input. The image consists of all ordinals below the supremum of the values of the seeds $`(1,n+1)`$. A standard sequence is smaller than another exactly when one or more expansions of the latter reach it.
+
+Each [ω-Y expansion](Googology/Notation/OmegaY/Order.lean) of a nonempty word strictly decreases the ordinary lexicographic order on lists of natural numbers. Among standard words, being smaller is equivalent to being reachable by one or more expansions. The [ordinal value](Googology/Goals/OmegaY.lean) is the order type of the preceding standard words. The image consists of all ordinals below the supremum of the values of the seeds $`(1,n+2)`$.
 
 - defined: the map is defined in Lean. For primitive sequences and one-row DBMS it reads the state as an extended Buchholz term and takes its value. For pair sequences it sends the state to a Buchholz term by the `Trans` of [koteitan/pss-proof](https://github.com/koteitan/pss-proof), maps that to an extended Buchholz term, and takes `1 + val` (0 for the empty sequence). For two-row DBMS, a standard form splits into blocks that start with `(0,0)`; the rest of each block is read as a pair sequence `M_i`, and the value is `ω^o(M_0) + ω^o(M_1) + ...`, where `o` is the ordinal of a pair sequence. For extended Buchholz's ψ it is the value of the term. For SSOSS below `(0,0,2)` it is the map `o` of [koteitan/ssosn](https://github.com/koteitan/ssosn): it parses the sequence after its leading `(0,0)` as a tree and takes the tree's ordinal.
 - injective: distinct standard forms go to distinct ordinals. For BMS and DBMS a standard form is its matrix, so two states are compared as matrices, by their entries.
 - surjective: the image is known exactly — the ordinals below `ε₀` for primitive sequences and one-row DBMS, the ordinals below `ψ_0(Ω_ω)` for pair sequences and two-row DBMS, the ordinals below `ψ_0(Λ)` for extended Buchholz's ψ (*1).
 - The [Python converter](python/trans/README.md) also offers a conjectural value for standard SSOSS sequences in `(0,0,2) ≤ s < (0,0,2,1,0,2,1,1)` with `--candidate`. The table covers the proved fragment only.
-- For SSOSS below `(0,0,2)`, injectivity, surjectivity onto the ordinals below `ε₀`, and order preservation for the lexicographic order of sequences (a proper prefix is smaller) are not proved.
+- Below (0,0,2), the SSOSS value map is an order isomorphism from the standard sequences in lexicographic order onto the ordinals below $`\varepsilon_0`$.
 - (*1) The states of extended Buchholz's ψ are the standard terms below `Ω`, so the image is not all of `C_0(Λ)` but its part below `Ω`, that is, the ordinals below `ψ_0(Λ)`.
 - decreases on expansion: one expansion step makes the value strictly smaller.
 - cofinal: one expansion step reaches every ordinal below the value: if `x < o(a)`, some state `a'` obtained from `a` by one step has `x <= o(a')`. With "decreases on expansion" it gives "equals the rank" (`Eval.Cofinal.rank_eq` in `Googology/Cofinal.lean`).
@@ -146,15 +157,16 @@ At index zero the earlier map sends `w` to the empty matrix and `toTrio` sends i
 | extended Buchholz's ψ |  |  | ✅❌❌✅❌❌❌ |  |  |  |  |  | — |
 
 - Rows are the source, columns the target. An empty cell is a pair with no translation defined yet.
-- The seven marks of a cell are, from left to right: defined, preserves expansion, commutes with expansion, injective, surjective, cofinal, preserves the rank. ✅ means proved. ❌ means open or refuted.
+- The seven marks of a cell are, from left to right: defined, preserves expansion, commutes with expansion, injective, surjective, cofinal, preserves the rank. ✅ means proved. Every ❌ in this table has a refutation.
 - BMS `r` rows → BMS `r+1` rows is one map for every `r`. The target of DBMS `r` rows → BMS `r` rows is all arrays, not only standard forms.
 - defined: the map is defined in Lean. Primitive sequences go to the standard forms below `ψ_0(Ω)`, pair sequences to those below `ψ_0(Ω_ω)`. Primitive sequences → pair sequences, BMS `r` rows → `r+1` rows and DBMS `r` rows → `r+1` rows put a row of zeros underneath. The earlier partial map `exbToTrio` transcribes the map of [koteitan/trio](https://github.com/koteitan/trio). For `α < ε₀` it is proved that the image is a standard form of three-row BMS (`trioMatrix_std`) and that the map preserves and reflects the order (`omegaIndexMatrix_lt_iff`). Rules 1–10 for `ε₀ ≤ α < Λ` are transcribed (`TrioRules.lean`) and checked against the published table. For terms whose subscripts are `0` or `1` (all below `ψ_0(Ω_2)`) and whose depth is at most 200, rules 1–10 give standard forms and preserve and reflect the order (`TrioTreeRules.lean`).
 - (*2) Pair sequences → extended Buchholz's ψ does not preserve expansion and does not commute with it (refuted). The generator `(0,0)(1,1)` expands with `[0]` to `(0,0)`; they go to `ψ_0(Ω_1)` and `1`, and no term of the fundamental sequence of `ψ_0(Ω_1)` is `1` (`Trans/BMS/ExBuchholz/PSS/Expansion.lean`). But one step goes to one or more steps on the ψ side, and "reached in one or more steps" is preserved and reflected by the map (`pairToExb_transGen_iff`, `Trans/BMS/ExBuchholz/PSS/Steps.lean`). Example: `(0,0)(1,1)[0]` goes to `ψ_0(Ω_1) →[0] ω →[1] 1`. The number of ψ steps has no bound: `(0,0)...(p,p)(p+1,p)[0]` takes exactly `p+1` steps (`pairToExb_steps_unbounded`, `pairToExb_min_steps`).
 - (*3) DBMS `r` rows → DBMS `r+1` rows is not surjective (refuted): every image has a bottom row of zeros, but the generator `(0,0)(1,0)(2,1)` does not (`dbmsToSucc_not_surjective`).
 - (*4) BMS `r` rows → BMS `r+1` rows is not surjective (refuted): every image has a bottom row of zeros, but the generator `(0,0)(1,1)` does not (`bmsToSucc_not_surjective`).
+- Two more maps fail to be onto. Primitive sequences acquire a zero second coordinate, so they miss (0,0)(1,1). Every nonempty standard DBMS matrix starts with a zero column, so the inclusion into all arrays misses the one-entry matrix (1).
 - preserves expansion: one expansion step goes to one expansion step in the target.
 - commutes with expansion: bracket numbers included, expanding and then translating gives the same as translating and then expanding.
-- injective, surjective: onto the standard forms of the target. Primitive sequences → extended Buchholz's ψ is both, so the two systems are one system written two ways. One-row DBMS → primitive sequences is both too: the standard one-row DBMS matrices are the primitive sequences.
+- injective, surjective: relative to the stated target of each map. Primitive sequences → extended Buchholz's ψ is both, so the two systems are one system written two ways. One-row DBMS → primitive sequences is both too: the standard one-row DBMS matrices are the primitive sequences.
 - cofinal: every state obtained from `F(a)` by one step of the target is reached, in zero or more steps, from the image `F(b)` of some state `b` obtained from `a` by one step. With preserving expansion (as one or more steps) it gives preserving the rank (`Rewrite.rank_map_of_cofinal` in `Googology/Cofinal.lean`).
 - preserves the rank: the rank is the same before and after the translation.
 - The full list of theorems, including the intermediate lemmas, is in [results.md](results.md).
@@ -344,4 +356,4 @@ settles one row and two rows (pair sequences): for every matrix the value of
 the translation equals the rank of the expansion, and the systems reach `ε₀`
 and `ψ_0(Ω_ω)`.
 For three rows, [standard TSS below SRO](tss/README.md) now has an ordinal evaluation and a bijection with countable standard ψ terms.
-See [plan.md](plan.md) for work on ordinal evaluations beyond this fragment.
+Three-row DBMS and BMS have [the same order type](Googology/Trans/DBMS/BMS/README.md).

@@ -1,3 +1,4 @@
+import Mathlib.SetTheory.Cardinal.Ordinal
 import Googology.Trans.BMS.PoR.PSS.TR.Term
 import Mathlib.SetTheory.Cardinal.Aleph
 import Mathlib.SetTheory.Ordinal.Principal
@@ -15,7 +16,7 @@ import Mathlib.SetTheory.Ordinal.Exponential
 * [WW11] A. Weiermann, G. Wilken, "Ordinal arithmetic with simultaneously
   defined theta-functions", Mathematical Logic Quarterly 57 (2011) 116–132.
 
-This file states them as axioms.  **These are the only axioms of the
+This file states the hypotheses and derives four of the cited laws. **These are the only axioms of the
 translation `𝒯`** (besides Lean's `propext`, `Classical.choice`,
 `Quot.sound`).  Everything else about `𝒯` is proved from them.
 
@@ -32,20 +33,19 @@ translation `𝒯`** (besides Lean's `propext`, `Classical.choice`,
 * `PT`: the terms of `T^{Ω_j}`, which may contain parameters `α < Ω_j`
   ([W24] §2).  They are used only in (Min).
 
-## The axioms
+## Hypotheses and consequences
 
-* (L) `val_level`, `val_isPrincipal`, `vartheta_zero`, `vartheta_inj`;
-* (C) `star_lt_val`, `val_lt_val_iff`;
+* (L) `val_level`. The power formulas and (E) imply `val_isPrincipal` and `vartheta_zero`.
+* (C) `val_lt_val_iff` implies `star_lt_val` and `vartheta_inj`.
 * (E) `eps_iff`;
 * (Exp) `val_exp`, `val_exp_eps`;
-* (Seg) `seg`;
+* (Seg) follows from (Min) at level zero, see `TR/Segment.lean`;
 * (Min) `vartheta_min`.
 
 (Inc) of `proof/TR.md` §1 is not an axiom: on `T¹` it follows from (C)
-(`inc_lt`, `inc_le` in `TR/LCBase.lean`).  (Min) is stated but not used: the
-C1 sub-case of `(B j₀)` is proved by the size induction of the general case
-(`base_C1` in `TR/BaseC1.lean`), as `proof/TR-2.md` §7 suggests.  So the proof of
-Lemma TR uses the axioms (L), (C), (E), (Exp) and (Seg).
+(`inc_lt`, `inc_le` in `TR/LCBase.lean`). The proof of (Seg) uses (Min) at level
+zero. The C1 sub-case of `(B j₀)` uses size induction (`base_C1` in
+`TR/BaseC1.lean`), as suggested in `proof/TR-2.md` §7.
 -/
 
 namespace Googology.Trans.PSS.TR
@@ -150,27 +150,6 @@ def PNFS (j : ℕ) (x : List PT) : Prop :=
 `ϑ_m(ξ)` of `T¹` lies in `[Ω_m, Ω_{m+1})`. -/
 axiom val_level {p : WP} (hp : NFP p) : Om p.lvl ≤ p.val ∧ p.val < Om (p.lvl + 1)
 
-/-- **(L), principal values** ([W07a] Lemma 3.30; `ϑ_m`-values lie in the class
-`P` of additive principal numbers): the value of a principal term of `T¹` is
-additive principal. -/
-axiom val_isPrincipal {p : WP} (hp : NFP p) : IsPrincipal (· + ·) p.val
-
-/-- **(L), base values** ([W07a] §3, `τ = 1`): `ϑ_0(0) = 1 = τ` and
-`ϑ_m(0) = Ω_m` for `m ≥ 1`. -/
-axiom vartheta_zero (m : ℕ) : vartheta m 0 = Om m
-
-/-- **(L), injectivity** ([W07a] Lemma 3.30): `ϑ_m` is 1-1 on `T ∩ Ω_{m+2}`. -/
-axiom vartheta_inj {m : ℕ} {a c : List WP} (ha : NFP (.th m a)) (hc : NFP (.th m c))
-    (h : (WP.th m a).val = (WP.th m c).val) : WP.valS a = WP.valS c
-
-/-! ## (C) Comparison -/
-
-/-- **(C), first part** ([W07a] Lemma 3.30 = [W24] Prop 2.3): `β^{⋆_m} < ϑ_m(β)`,
-i.e. every `ϑ_m`-subterm of `β` not inside a `ϑ_k` with `k < m` is below
-`ϑ_m(β)`. -/
-axiom star_lt_val {m : ℕ} {a : List WP} (h : NFP (.th m a)) :
-    ∀ s ∈ starS m a, s.val < (WP.th m a).val
-
 /-- **(C), the comparison** ([W07a] Lemma 3.30 = [W24] Prop 2.3): for terms of
 `T¹` of one level `m`,
 `ϑ_m(α) < ϑ_m(γ) ⟺ (α < γ ∧ α^{⋆_m} < ϑ_m(γ)) ∨ ϑ_m(α) ≤ γ^{⋆_m}`.
@@ -205,14 +184,6 @@ axiom val_exp {m : ℕ} {a : List WP} (h : NFP (.th m a)) (ha : ∀ q ∈ a, q.l
 axiom val_exp_eps {m : ℕ} {a : List WP} (h : NFP (.th m a)) (he : isEpsPlusN a m = true) :
     (WP.th m a).val = ω ^ (WP.valS a + 1)
 
-/-! ## (Seg) The countable part is an ordinal -/
-
-/-- **(Seg)** ([W24] Thm 2.1; [W07a] Theorem 3.23: `T_m ∩ Ω_{m+1} = θ_m`):
-`T¹ ∩ Ω_1` is an ordinal.  Every ordinal below the value of a sum of `T¹` that
-is below `Ω_1` is the value of a sum of `T¹`. -/
-axiom seg {x : List WP} (hx : NFS x) (h1 : WP.valS x < Om 1) {β : Ordinal.{0}}
-    (hβ : β < WP.valS x) : ∃ u, NFS u ∧ WP.valS u = β
-
 /-! ## (Min) Minimality -/
 
 /-- **(Min)** ([W24] Prop 2.2), the minimality half: `ϑ_j(α)` is the least
@@ -226,5 +197,114 @@ axiom vartheta_min {j : ℕ} {a : List WP} (h : NFP (.th j a)) {θ : Ordinal.{0}
     (h2 : ∀ β : List PT, PNFS j β → PT.valS β < WP.valS a →
       (∀ s ∈ PT.starS j β, s.val < θ) → vartheta j (PT.valS β) < θ) :
     (WP.th j a).val ≤ θ
+
+open Order
+/-! ## `Ω` -/
+
+theorem Om_zero : Om 0 = 1 := rfl
+
+theorem Om_succ (m : ℕ) : Om (m + 1) = (ℵ_ ((m + 1 : ℕ) : Ordinal.{0})).ord := rfl
+
+theorem aleph0_le_Om_card (m : ℕ) : ℵ₀ ≤ ℵ_ ((m + 1 : ℕ) : Ordinal.{0}) := aleph0_le_aleph _
+
+theorem omega0_lt_Om_succ (m : ℕ) : ω < Om (m + 1) := by
+  rw [Om_succ, omega0_lt_ord, aleph0_lt_aleph]
+  exact_mod_cast Nat.succ_pos m
+
+theorem one_lt_Om_succ (m : ℕ) : 1 < Om (m + 1) :=
+  lt_trans one_lt_omega0 (omega0_lt_Om_succ m)
+
+theorem Om_lt_Om_succ (m : ℕ) : Om m < Om (m + 1) := by
+  cases m with
+  | zero => exact one_lt_Om_succ 0
+  | succ m =>
+    rw [Om_succ, Om_succ, ord_lt_ord, aleph_lt_aleph]
+    exact_mod_cast Nat.lt_succ_self (m + 1)
+
+theorem Om_strictMono : StrictMono Om := strictMono_nat_of_lt_succ Om_lt_Om_succ
+
+theorem Om_pos (m : ℕ) : 0 < Om m := by
+  cases m with
+  | zero => exact zero_lt_one
+  | succ m => exact lt_trans zero_lt_one (one_lt_Om_succ m)
+
+theorem one_le_Om (m : ℕ) : 1 ≤ Om m := by
+  cases m with
+  | zero => exact le_rfl
+  | succ m => exact (one_lt_Om_succ m).le
+
+theorem Om_isPrincipal (m : ℕ) : IsPrincipal (· + ·) (Om m) := by
+  cases m with
+  | zero => exact isPrincipal_add_one
+  | succ m => exact isPrincipal_add_ord (aleph0_le_Om_card m)
+
+theorem opow_lt_Om_succ {m : ℕ} {x : Ordinal.{0}} (hx : x < Om (m + 1)) : ω ^ x < Om (m + 1) :=
+  isPrincipal_opow_ord (aleph0_le_Om_card m) (omega0_lt_Om_succ m) hx
+
+theorem isSuccLimit_Om_succ (m : ℕ) : IsSuccLimit (Om (m + 1)) :=
+  isSuccLimit_ord (aleph0_le_Om_card m)
+
+/-- `Ω_m` is an epsilon number for `m ≥ 1`. -/
+theorem opow_Om_succ (m : ℕ) : ω ^ Om (m + 1) = Om (m + 1) := by
+  refine le_antisymm ?_ (right_le_opow _ one_lt_omega0)
+  rw [opow_le_of_isSuccLimit omega0_ne_zero (isSuccLimit_Om_succ m)]
+  exact fun b hb => (opow_lt_Om_succ hb).le
+
+/-- **(C), first part** ([W07a] Lemma 3.30 = [W24] Prop 2.3): `β^{⋆_m} < ϑ_m(β)`,
+i.e. every `ϑ_m`-subterm of `β` not inside a `ϑ_k` with `k < m` is below
+`ϑ_m(β)`. -/
+theorem star_lt_val {m : ℕ} {a : List WP} (h : NFP (.th m a)) :
+    ∀ s ∈ starS m a, s.val < (WP.th m a).val := by
+  intro p hp
+  by_contra! hn
+  exact (lt_irrefl _) ((val_lt_val_iff h h).mpr (Or.inr ⟨p,hp,hn⟩))
+
+/-- **(L), injectivity** ([W07a] Lemma 3.30): `ϑ_m` is 1-1 on `T ∩ Ω_{m+2}`. -/
+theorem vartheta_inj {m : ℕ} {a c : List WP} (ha : NFP (.th m a)) (hc : NFP (.th m c))
+    (h : (WP.th m a).val = (WP.th m c).val) : WP.valS a = WP.valS c := by
+  rcases lt_trichotomy (WP.valS a) (WP.valS c) with e | e | e
+  · exact False.elim <| ((val_lt_val_iff ha hc).mpr (Or.inl ⟨e,fun s hs =>
+      (star_lt_val ha s hs).trans_eq h⟩)).ne h
+  · exact e
+  · exact False.elim <| ((val_lt_val_iff hc ha).mpr (Or.inl ⟨e,fun s hs =>
+      (star_lt_val hc s hs).trans_eq h.symm⟩)).ne h.symm
+
+/-- **(L), base values** ([W07a] §3, `τ = 1`): `ϑ_0(0) = 1 = τ` and
+`ϑ_m(0) = Ω_m` for `m ≥ 1`. -/
+theorem vartheta_zero (m : ℕ) : vartheta m 0 = Om m := by
+  have h : NFP (.th m []) := .th (by simp) (by simp) .nil
+  have e := val_exp h (by simp) rfl
+  rw [WP.val_th,WP.valS_nil,add_zero] at e
+  rw [e]
+  cases m with
+  | zero => exact opow_zero _
+  | succ m => exact opow_Om_succ m
+
+/-- **(L), principal values** ([W07a] Lemma 3.30; `ϑ_m`-values lie in the class
+`P` of additive principal numbers): the value of a principal term of `T¹` is
+additive principal. -/
+theorem val_isPrincipal {p : WP} (hp : NFP p) : IsPrincipal (· + ·) p.val := by
+  obtain ⟨m,a⟩ := p
+  by_cases h : ∃ q ∈ a.head?, m + 1 ≤ q.lvl
+  · have he := ((eps_iff hp).mp h).2
+    exact he ▸ isPrincipal_add_omega0_opow (WP.th m a).val
+  have hl : ∀ q ∈ a, q.lvl ≤ m := by
+    cases a with
+    | nil => simp
+    | cons v l =>
+      have hv : v.lvl ≤ m := le_of_not_gt fun hn => h ⟨v,rfl,hn⟩
+      cases hp with
+      | th hn _ hd =>
+        intro q hq
+        rcases List.mem_cons.mp hq with rfl | hu
+        · exact hv
+        by_contra! hu'
+        have hlt := (val_level (hn v (by simp))).2.trans_le
+          ((Om_strictMono.monotone (show v.lvl + 1 ≤ q.lvl by omega)).trans
+            (val_level (hn q (by simp [hu]))).1)
+        exact hlt.not_ge ((List.pairwise_cons.mp hd).1 q hu)
+  cases he : isEpsPlusN a m with
+  | false => rw [val_exp hp hl he]; exact isPrincipal_add_omega0_opow _
+  | true => rw [val_exp_eps hp he]; exact isPrincipal_add_omega0_opow _
 
 end Googology.Trans.PSS.TR

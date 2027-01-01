@@ -1,3 +1,6 @@
+import Googology.Goals.OmegaY
+import Googology.Trans.DBMS.BMS.MatrixOrders
+import Googology.Goals.TrioReach
 import Googology.Goals.Basic
 import Googology.Notation.Y
 import Googology.Notation.OmegaY
@@ -338,7 +341,7 @@ open Googology.Trans.BMS Googology.Trans.PSS
 /-- Pair sequences → extended Buchholz's ψ does not preserve expansion: the
 generator `(0,0)(1,1)` steps to `(0,0)`, which goes to `1`, and `1` is no
 `fs (ψ_0(Ω_1)) Y` (`Trans/BMS/ExBuchholz/PSS/Expansion.lean`). -/
-theorem pairToExb_not_preserves : ¬ (∀ (i : Unit) (a b : pairL.State), True → True →
+theorem pairToExb_not_preserves : ¬ (∀ (_ : Unit) (a b : pairL.State), True → True →
     pairL.Rel b a → exbPair.Rel (pairToExb b) (pairToExb a)) := by
   intro h
   obtain ⟨-, k, hk⟩ := h () (pairStd.gen 1) (pairL.step (pairStd.gen 1) 0) trivial trivial
@@ -354,41 +357,6 @@ theorem pairToExb_not_commutes : ¬ (∃ ρ : Unit → Nat → Nat, ∀ i,
   exact pairOrdTerm_step_ne_fs _ (congrArg Subtype.val ((h ()).1 (pairStd.gen 1) 0 trivial).2)
 
 end PairExp
-
-/-- The trio matrix of `ψ_0(Ω_α)` by `omegaIndexMatrix`, and `[]` on every
-other term. -/
-def omegaIndexOf : Term → List (List Nat)
-  | .cons .nil (.cons α .nil .nil) .nil => omegaIndexMatrix α
-  | _ => []
-
-theorem omegaIndexOf_col_len (X : Term) : ∀ c ∈ omegaIndexOf X, c.length = 2 + 1 := by
-  unfold omegaIndexOf
-  split
-  · exact fun c hc => (WF3_omegaIndexMatrix _ c hc).1
-  · intro c hc
-    exact absurd hc (by simp)
-
-/-- Extended Buchholz's ψ → trio sequences, as a map into all three-row
-matrices on the entries. -/
-def exbToTrio (A : exbOT.State) : (bmsAllL 2).State :=
-  ⟨omegaIndexOf A.1, omegaIndexOf_col_len A.1⟩
-
-/-- The terms `ψ_0(Ω_α)` with `α < ε₀`: where `exbToTrio` is about. -/
-def TrioDom (A : exbOT.State) : Prop :=
-  ∃ α, OT α ∧ α < te0 ∧ A.1 = psi nil (psi α nil)
-
-/-- On its domain, `exbToTrio` is one to one (`omegaIndexMatrix_injective`,
-`Trans/ExBuchholz/BMS/Trio/TrioMono.lean`). -/
-theorem exbToTrio_injective : ∀ (_ : Unit) (a b : exbOT.State), TrioDom a → TrioDom b →
-    exbToTrio a = exbToTrio b → a = b := by
-  rintro _ a b ⟨α, hα, hαe, ha⟩ ⟨β, hβ, hβe, hb⟩ h
-  have h1 : omegaIndexOf a.1 = omegaIndexOf b.1 := congrArg Subtype.val h
-  rw [ha, hb] at h1
-  have h2 : omegaIndexMatrix α = omegaIndexMatrix β := h1
-  have h3 := omegaIndexMatrix_injective (α := ⟨α, hα, hαe⟩) (β := ⟨β, hβ, hβe⟩) h2
-  have hαβ : α = β := congrArg Subtype.val h3
-  subst hαβ
-  exact Subtype.ext (ha.trans hb.symm)
 
 end Bridges
 
@@ -572,12 +540,12 @@ def ssossOrd : OrdGoals (fun _ : Unit => Notation.SSOSS.ssossSys) (fun _ => Nota
     (fun _ (a b : List Nat) => a < b) where
   labelEn := "SSOSS (below (0,0,2))"
   labelJa := "強2階探索数列（(0,0,2) 未満）"
-  injective := .todo
-  surjective := .todo
+  injective := .proved fun _ _ _ ha hb => Notation.SSOSS.ssoss_injective ha hb
+  surjective := .proved fun _ => Notation.SSOSS.ssoss_range
   decreasing := .proved fun _ a b ha _ h => Notation.SSOSS.ssoss_decreasing a b ha h
   cofinal := .proved fun _ a ha => Notation.SSOSS.ssoss_cofinal a ha
   rank := .proved fun _ => ⟨Notation.SSOSS.ssossStd_wf, Notation.SSOSS.ssoss_rank⟩
-  order := .todo
+  order := .proved fun _ _ _ ha hb => Notation.SSOSS.ssoss_lt_iff ha hb
 
 /-! ## The third table: translations between notations -/
 
@@ -587,6 +555,27 @@ theorem cofinal_all {R Q : Rewrite} {F : R.State → Q.State}
     ∀ a, True → ∀ c, Q.Rel c (F a) →
       ∃ b, True ∧ R.Rel b a ∧ Relation.ReflTransGen Q.Rel c (F b) :=
   fun a _ c hc => let ⟨b, hb, hr⟩ := h a c hc; ⟨b, trivial, hb, hr⟩
+
+/-- The second coordinate of each pair in an image is zero. -/
+theorem primToPair_not_surjective :
+    ¬ ∀ (_ : Unit) (c : pairL.State), ∃ a : prim.State, True ∧ primHomPair.map a = c := by
+  intro h
+  obtain ⟨a, -, he⟩ := h () (pairStd.gen 1)
+  have hv : withZero a.1 = [(0,0),(1,1)] := congrArg Subtype.val he
+  have hm : (1,1) ∈ withZero a.1 := by rw [hv]; decide
+  obtain ⟨i, _, hi⟩ := List.mem_map.mp hm
+  simp at hi
+
+/-- The target here contains every array. A nonempty DBMS standard
+form starts with a zero column, so the single column [1] is missing. -/
+theorem dbmsToBms_not_surjective :
+    ¬ ∀ (r : ℕ) (c : (bmsAll r).State), ∃ a : (dbms r).State, True ∧ (dbmsSim r).map a = c := by
+  intro h
+  let c : BM4.Arr 1 := ⟨1, fun _ _ => 1⟩
+  obtain ⟨a, -, he⟩ := h 1 c
+  have hs : DStdL 0 [[1]] := ⟨a.1, a.2, by change a.1 = c at he; rw [he]; rfl⟩
+  obtain ⟨ms, _, em⟩ := dchain_of_dstdL hs
+  cases ms <;> simp [blkR, zcol] at em
 
 /-- Primitive sequences → pair sequences: a row of zeros underneath. -/
 def primToPair : TransGoals (fun _ : Unit => prim) (fun _ => pairL) (fun _ _ => True)
@@ -600,7 +589,7 @@ def primToPair : TransGoals (fun _ : Unit => prim) (fun _ => pairL) (fun _ _ => 
     ⟨fun a k _ => ⟨trivial, primHomPair.map_step a k⟩,
      fun a _ h => primHomPair.map_halted a h⟩⟩
   injective := .proved fun _ _ _ _ _ h => primHomPair_injective h
-  surjective := .todo
+  surjective := .refuted primToPair_not_surjective
   cofinal := .proved fun _ => cofinal_all (primHomPair.cofinal (fun k => ⟨k, rfl⟩)
     (fun s => by
       show s.1 = [] ↔ withZero s.1 = []
@@ -690,7 +679,7 @@ def dbmsToBms : TransGoals dbms bmsAll (fun _ _ => True) (fun r => (dbmsSim r).m
   preserves := .proved fun i a b _ _ h => (dbmsSim i).map_rel a b h
   commutes := .proved dbmsToBms_commutes
   injective := .proved dbmsToBms_injective
-  surjective := .todo
+  surjective := .refuted dbmsToBms_not_surjective
   cofinal := .proved fun i => cofinal_all (F := (dbmsSim i).map)
     ((dbmsStepHom i).cofinal (fun k => ⟨k, rfl⟩) (fun _ => Iff.rfl))
   rank := .proved dbmsToBms_rank
@@ -711,22 +700,6 @@ def dbmsToSucc : TransGoals dbmsL (fun r => dbmsL (r + 1)) (fun _ _ => True)
     (fun s => (zeroRow_nil_iff s.1).symm))
   rank := .proved dbmsToSucc_rank
 
-/-- Extended Buchholz's ψ → trio sequences: `omegaIndexMatrix`, transcribed
-from koteitan/trio, on the terms `ψ_0(Ω_α)` with `α < ε₀`, into all
-three-row matrices. -/
-def exbToTrioGoals : TransGoals (fun _ : Unit => exbOT) (fun _ => bmsAllL 2)
-    (fun _ => TrioDom) (fun _ => exbToTrio) where
-  sourceEn := "extended Buchholz's ψ"
-  sourceJa := "拡張ブーフホルツ ψ"
-  targetEn := "trio sequences"
-  targetJa := "トリオ数列"
-  preserves := .todo
-  commutes := .todo
-  injective := .proved exbToTrio_injective
-  surjective := .todo
-  cofinal := .todo
-  rank := .todo
-
 /-! ## The audit -/
 
 /-- Every line of every record. -/
@@ -746,6 +719,10 @@ def audit : List AuditLine :=
   dbmsOneRowOrd.lines (toString ``Googology.Goals.dbmsOneRowOrd) ++
   dbmsTwoRowOrd.lines (toString ``Googology.Goals.dbmsTwoRowOrd) ++
   exbOrd.lines (toString ``Googology.Goals.exbOrd) ++
+  Trans.MatrixOrders.bmsOrd.lines (toString ``Googology.Trans.MatrixOrders.bmsOrd) ++
+  Trans.MatrixOrders.dbmsOrd.lines (toString ``Googology.Trans.MatrixOrders.dbmsOrd) ++
+  Notation.OmegaY.omegaOrd.lines (toString ``Googology.Notation.OmegaY.omegaOrd) ++
+  Notation.Y.yOrd.lines (toString ``Googology.Notation.Y.yOrd) ++
   ssossOrd.lines (toString ``Googology.Goals.ssossOrd) ++
   primToPair.lines (toString ``Googology.Goals.primToPair) ++
   primToExb.lines (toString ``Googology.Goals.primToExb) ++
